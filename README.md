@@ -29,7 +29,7 @@ Le son est entièrement écrit en **Rust** ; l'interface est une page web affich
 - 🧩 **24 effets** : dynamique, saturation, filtres, pitch, modulation, espace (détail plus bas).
 - 🎯 **Accordeur** pour la guitare comme pour la basse, jusqu'au Si grave des 5 cordes.
 - ⏱️ **Métronome**, avec tap tempo et temps fort accentué.
-- 🎨 **5 skins** : du cuivre vintage au black metal.
+- 🎨 **6 skins** : du cuivre vintage au black metal, plus **Studio**, un thème photoréaliste en gros plan sur la façade d'un ampli.
 - 🌌 **Visualiseur** : après une minute sans toucher à la souris ni au clavier, l'écran se transforme en visualiseur qui réagit à ton jeu (spectre, forme d'onde, étincelles sur les attaques). Il s'ouvre aussi avec la touche **V** et se ferme au moindre mouvement.
 - 💾 **Réglages sauvegardés** automatiquement.
 - 🔌 **Plugin VST3 et CLAP** : tous les réglages sont automatisables (plus de 110 paramètres).
@@ -37,21 +37,25 @@ Le son est entièrement écrit en **Rust** ; l'interface est une page web affich
 
 ## Télécharger
 
-Les versions Windows sont générées automatiquement à chaque mise à jour de la branche `main`. Elles sont disponibles dans les **[Releases](https://github.com/natachaaaaa/opnragnarock/releases/latest)** :
+Les versions Windows et macOS sont générées automatiquement à chaque mise à jour de la branche `main`. Elles sont disponibles dans les **[Releases](https://github.com/natachaaaaa/opnragnarock/releases/latest)** :
 
 | Fichier | Contenu |
 |---|---|
 | `OpenRagnarock-x.y.z.exe` | L'application seule : télécharge et lance, rien à installer. |
 | `OpenRagnarock-x.y.z-windows-x64.zip` | L'application et les plugins VST3 / CLAP (voir `LISEZMOI.txt`). |
-| `SHA256SUMS.txt` | Les sommes de contrôle pour vérifier les téléchargements. |
+| `OpenRagnarock-x.y.z-macos-universal.dmg` | macOS 11 et plus (Apple Silicon et Intel) : ouvre-le et glisse l'application dans Applications. |
+| `OpenRagnarock-x.y.z-macos-universal.zip` | macOS 11 et plus (Apple Silicon et Intel) : l'application et les plugins (voir `LISEZMOI.txt`). |
+| `SHA256SUMS.txt`, `SHA256SUMS-macos.txt` | Les sommes de contrôle pour vérifier les téléchargements. |
 
 **Premier lancement**
 1. Ouvre les réglages audio (⚙) et choisis l'entrée de ta carte son, ainsi que le canal où ton instrument est branché.
 2. Choisis la sortie (casque conseillé), puis clique sur ▶.
 
-L'application nécessite le runtime **Microsoft WebView2**, déjà présent sur Windows 10 et 11 à jour.
+**macOS** : l'application n'est pas signée par Apple. Au premier lancement, va dans Réglages Système > Confidentialité et sécurité, clique sur « Ouvrir quand même », puis accepte l'accès au micro (c'est l'entrée de la carte son).
 
-**Plugins** : copie `OpenRagnarock.vst3` dans `C:\Program Files\Common Files\VST3\` et `OpenRagnarock.clap` dans `C:\Program Files\Common Files\CLAP\`, puis relance la détection des plugins dans ton logiciel.
+Sous Windows, l'application nécessite le runtime **Microsoft WebView2**, déjà présent sur Windows 10 et 11 à jour.
+
+**Plugins (Windows)** : copie `OpenRagnarock.vst3` dans `C:\Program Files\Common Files\VST3\` et `OpenRagnarock.clap` dans `C:\Program Files\Common Files\CLAP\`, puis relance la détection des plugins dans ton logiciel. Sur macOS : `~/Library/Audio/Plug-Ins/VST3/` et `~/Library/Audio/Plug-Ins/CLAP/`.
 
 ## Skins
 
@@ -125,11 +129,14 @@ Prérequis (Windows) :
 - [Rust](https://rustup.rs) ;
 - les Visual Studio Build Tools avec la charge de travail « Développement Desktop en C++ ».
 
+Sur macOS : [Rust](https://rustup.rs), les outils Xcode (`xcode-select --install`), `pipx install dmgbuild==1.6.5` et `rustup target add aarch64-apple-darwin x86_64-apple-darwin`.
+
 ```bash
 cargo test --workspace                     # tests
 cargo run -p openragnarock-app --release   # application autonome
 cargo xtask bundle openragnarock --release # plugins → target/bundled/
-powershell -File scripts/package.ps1       # archive de distribution → dist/
+powershell -File scripts/package.ps1       # archive Windows → dist/
+bash scripts/package-macos.sh              # compilation + archive macOS → dist/
 ```
 
 ### Travailler sur l'interface

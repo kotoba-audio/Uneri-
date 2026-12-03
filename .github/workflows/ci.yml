@@ -1,7 +1,7 @@
 name: CI
 
 # - Pull requests : tests + build (pas de release).
-# - Push sur main : tests + build + release GitHub avec l'archive Windows.
+# - Push sur main : tests + build + release GitHub avec les archives Windows et macOS.
 on:
   push:
     branches: [main]
@@ -51,9 +51,36 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  macos:
+    name: Build & test (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests
+        run: cargo test --workspace --release --locked
+
+      - name: Outil de création du DMG
+        run: pipx install dmgbuild==1.6.5
+
+      - name: Application, plugins, DMG et archive (universel Apple Silicon + Intel)
+        run: bash scripts/package-macos.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openragnarock-macos
+          path: dist/*
+          if-no-files-found: error
+
   release:
     name: Release
-    needs: build
+    needs: [build, macos]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -61,7 +88,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: openragnarock-windows
+          pattern: openragnarock-*
+          merge-multiple: true
           path: dist
 
       - name: Publication
@@ -75,7 +103,12 @@ jobs:
           **Windows x64**
           - \`OpenRagnarock-${VERSION}.exe\` : l'application seule, prête à lancer.
           - \`OpenRagnarock-${VERSION}-windows-x64.zip\` : l'application + les plugins VST3 et CLAP (voir LISEZMOI.txt).
-          - \`SHA256SUMS.txt\` : sommes de contrôle."
+          - \`SHA256SUMS.txt\` : sommes de contrôle.
+
+          **macOS 11 et plus (Apple Silicon et Intel)**
+          - \`OpenRagnarock-${VERSION}-macos-universal.dmg\` : l'application à glisser dans Applications.
+          - \`OpenRagnarock-${VERSION}-macos-universal.zip\` : l'application + les plugins VST3 et CLAP (voir LISEZMOI.txt). Application non signée par Apple.
+          - \`SHA256SUMS-macos.txt\` : sommes de contrôle."
           # Uniquement les fichiers à la racine de dist/ : le dossier de staging
           # utilisé pour construire le zip ne doit pas être envoyé (gh échoue sur un dossier).
           mapfile -t assets < <(find dist -maxdepth 1 -type f)
