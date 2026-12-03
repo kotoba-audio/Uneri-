@@ -22,7 +22,7 @@ Le thème s'appelle « Fenrir » : cuir noir, cuivre patiné, verre fumé et lue
   - faders d'entrée et de sortie à LED.
 - **Tête d'ampli Fenrir** : façade en bronze brossé, potards acier, interrupteur à levier, sélecteur de baffle.
 - **Pedalboard** : pédales en relief (LED, potards, footswitch), filtrables par famille.
-- **Skins** (`app/ui/skins.css`) : Fenrir (par défaut), Cyberpunk, Tweed 59, Inferno, **Insanity**. Pour en ajouter un : un bloc `[data-skin="…"]` dans le CSS et une entrée dans `SKINS` (app.js).
+- **Skins** (`app/ui/skins.css`) : Fenrir (par défaut), Cyberpunk, Tweed 59, Inferno, **Insanity**, **Studio** (photoréaliste, disposition propre : `app/ui/studio.css`, images rendues par `scripts/studio-render.sh`). Pour en ajouter un : un bloc `[data-skin="…"]` dans le CSS et une entrée dans `SKINS` (app.js).
   - Points d'accroche disponibles pour les skins :
     - filtres SVG `#f-rough` et `#f-shred` ;
     - calque plein écran `.skin-overlay` ;

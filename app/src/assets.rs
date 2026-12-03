@@ -11,11 +11,17 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("index.html", "text/html; charset=utf-8", include_bytes!("../ui/index.html")),
     ("style.css", "text/css; charset=utf-8", include_bytes!("../ui/style.css")),
     ("skins.css", "text/css; charset=utf-8", include_bytes!("../ui/skins.css")),
+    ("studio.css", "text/css; charset=utf-8", include_bytes!("../ui/studio.css")),
     ("app.js", "text/javascript; charset=utf-8", include_bytes!("../ui/app.js")),
     // Polices libres (SIL OFL, licences dans ui/fonts/) utilisées par le skin Inferno.
     ("fonts/cinzel.woff2", "font/woff2", include_bytes!("../ui/fonts/cinzel.woff2")),
     ("fonts/metal-mania.woff2", "font/woff2", include_bytes!("../ui/fonts/metal-mania.woff2")),
     ("fonts/silkscreen.woff2", "font/woff2", include_bytes!("../ui/fonts/silkscreen.woff2")),
+    // Images du thème Studio, rendues par scripts/studio-render.sh.
+    ("studio/face.webp", "image/webp", include_bytes!("../ui/studio/face.webp")),
+    ("studio/foot.webp", "image/webp", include_bytes!("../ui/studio/foot.webp")),
+    ("studio/knob-pedal.webp", "image/webp", include_bytes!("../ui/studio/knob-pedal.webp")),
+    ("studio/pedal.webp", "image/webp", include_bytes!("../ui/studio/pedal.webp")),
 ];
 
 /// Adresse de départ : sous Windows, WebView2 expose les protocoles personnalisés en

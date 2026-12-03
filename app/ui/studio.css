@@ -1,0 +1,187 @@
+/* =============================================================================
+   STUDIO — thème photoréaliste : gros plan sur une façade d'ampli, pédales dans un
+   tiroir. Une seule image (studio/face.webp, scripts/studio-render.sh) ; les
+   commandes sont posées dessus au point près.
+   ========================================================================== */
+
+[data-skin="studio"] {
+  --bg: #0d2018;
+  --text: #f6f1e4;
+  --dim: #cfc8b6;
+  --faint: #a39d8c;
+  --frost: #ffb75e;
+  --frost-2: #ffe3b8;
+  --ember: #ff8a3a;
+  --ink: #1c1a16;
+  --font: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+[data-skin="studio"] body::before { background: #12352a; }
+
+/* La façade fait toujours 1360×880 « points » ; --fit l'adapte à la fenêtre. */
+[data-skin="studio"] #app {
+  zoom: var(--fit, 1);
+  width: calc(100vw / var(--fit, 1));
+  height: calc(100vh / var(--fit, 1));
+  overflow: hidden;
+}
+[data-skin="studio"] main {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1360px;
+  height: 880px;
+  margin: -440px 0 0 -680px;
+  padding: 0;
+  display: block;
+  background: none;
+}
+[data-skin="studio"] main::before {
+  /* L'image déborde de 120×40 pour remplir les écrans plus larges ou plus hauts. */
+  content: "";
+  position: absolute;
+  inset: -40px -120px;
+  background: radial-gradient(ellipse at 42% 34%, transparent 30%, rgba(0, 8, 5, 0.5) 100%), url(studio/face.webp) center / 100% 100%;
+}
+[data-skin="studio"] :is(.console, .glass, .glass-col, .amp-plate, .amp-left) { display: contents; }
+
+/* --- Barre du haut : posée sur le gainage ----------------------------------- */
+[data-skin="studio"] .topbar { z-index: 5; height: 62px; background: linear-gradient(180deg, rgba(0, 12, 8, 0.72), rgba(0, 12, 8, 0.2) 85%, transparent); border: 0; box-shadow: none; }
+[data-skin="studio"] .brand-rune { background: none; box-shadow: none; text-shadow: none; color: var(--text); font-size: 26px; }
+[data-skin="studio"] .brand-word { letter-spacing: 0.16em; }
+[data-skin="studio"] .preset-display { background: none; box-shadow: none; }
+[data-skin="studio"] :is(.preset-kicker, .mini-meters) { display: none; }
+[data-skin="studio"] #preset-name { font-size: 23px; text-shadow: 0 1px 3px #000; }
+[data-skin="studio"] :is(.icon-btn, .round-btn, .power, .pill-btn:not(.primary, .danger, .active)) { color: var(--text); background: rgba(0, 0, 0, 0.42); box-shadow: none; }
+[data-skin="studio"] .seg { background: rgba(0, 0, 0, 0.5); }
+[data-skin="studio"] .seg button { font-size: 12px; color: var(--text); }
+[data-skin="studio"] .seg button.on { color: var(--ink); background: #f3e6c9; box-shadow: none; }
+
+/* --- Panneau : textes sérigraphiés ------------------------------------------ */
+[data-skin="studio"] .amp { position: static; height: auto; background: none; border: 0; box-shadow: none; filter: none; }
+[data-skin="studio"] .amp::before { display: none; }
+[data-skin="studio"] .amp-left .toggle-wrap { position: absolute; left: 100px; top: 126px; }
+[data-skin="studio"] :is(.toggle-labels, .amp-sub) { display: none; }
+[data-skin="studio"] .jewel { position: absolute; left: 170px; top: 135px; width: 30px; height: 30px; margin: 0; background: radial-gradient(circle at 38% 30%, #c9a3a0 0 5%, #5a120c 26%, #200303 75%); box-shadow: inset 0 0 5px #000; }
+[data-skin="studio"] .jewel.on { background: radial-gradient(circle at 38% 30%, #fff 0 7%, #ffb07a 20%, #f03a12 52%, #8a1404 90%); box-shadow: inset 0 0 4px #5a0c02, 0 0 26px 6px rgba(255, 80, 30, 0.6); }
+[data-skin="studio"] .amp-logo { position: absolute; left: 132px; top: 471px; width: 206px; height: 64px; display: grid; place-items: center; }
+[data-skin="studio"] .amp-name {
+  font: italic 700 34px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.06em;
+  color: #2c1d08;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.75);
+  filter: none;
+}
+[data-skin="studio"] .amp-knobs { position: absolute; left: 236px; top: 87px; gap: 0; display: flex; }
+[data-skin="studio"] .amp-knobs[hidden] { display: none; }
+[data-skin="studio"] .knob.amp-knob { --size: 105px; width: 119.3px; }
+[data-skin="studio"] .amp-knob .knob-dial { background: none; filter: none; margin: 0; }
+[data-skin="studio"] .amp-knob :is(.knob-ring, .knob-dial::before, .knob-cap::before) { display: none; }
+[data-skin="studio"] .knob.amp-knob .knob-dial::before,
+[data-skin="studio"] .knob.amp-knob .knob-cap::before { display: none; }
+[data-skin="studio"] .knob.amp-knob .knob-cap { inset: 14px; background: none; box-shadow: none; }
+/* Seul le repère bouge : le potard et ses reflets sont dans l'image. */
+[data-skin="studio"] .knob.amp-knob .knob-cap::after { left: 50%; top: 3px; width: 5px; height: 19px; margin-left: -2.5px; border-radius: 2px; background: #fbf7ec; box-shadow: 0 0 2px #000; }
+[data-skin="studio"] .knob.amp-knob .knob-name { margin-top: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #1c1a16; }
+[data-skin="studio"] .knob.amp-knob .knob-value { font-size: 14px; color: #1c1a16; }
+[data-skin="studio"] .amp-right { position: absolute; left: 974px; top: 100px; width: 282px; gap: 12px 10px; display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
+[data-skin="studio"] .amp-caption { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #1c1a16; }
+[data-skin="studio"] .amp .seg { background: #1b1a18; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, 0.6); }
+[data-skin="studio"] .amp .seg button { padding: 5px 9px; letter-spacing: 0; }
+[data-skin="studio"] .amp-rune { width: 36px; height: 36px; font-size: 18px; color: #ffcf95; background: radial-gradient(circle at 45% 35%, #5d3110, #1a0b04 72%); box-shadow: 0 0 0 3px #8b8781, 0 0 0 4px #222, inset 0 2px 5px #000; text-shadow: 0 0 8px #ff9a3d; }
+
+/* --- Trois fenêtres du panneau ---------------------------------------------- */
+[data-skin="studio"] :is(.tuner, .metro, .drum-zone) { position: absolute; top: 301px; height: 88px; margin: 0; padding: 0 12px; background: none; border: 0; box-shadow: none; overflow: hidden; }
+[data-skin="studio"] .widget::before, [data-skin="studio"] .widget::after { display: none; }
+[data-skin="studio"] .tuner { left: 125px; width: 240px; display: grid; grid-template-columns: 128px 1fr; grid-template-rows: 54px 22px; align-content: center; }
+[data-skin="studio"] .metro { left: 995px; width: 240px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-content: center; align-items: center; }
+[data-skin="studio"] :is(.tuner, .metro) .widget-title { display: none; }
+[data-skin="studio"] .tuner-gauge { grid-area: 1 / 1 / 3 / 2; width: 128px; height: 74px; margin: 0; background: none; box-shadow: none; }
+[data-skin="studio"] .tuner-gauge .tick { stroke: #ffcf95; }
+[data-skin="studio"] #tuner-needle { stroke: #ff6a3a; stroke-width: 3; }
+[data-skin="studio"] .tuner-readout { grid-area: 1 / 2; }
+[data-skin="studio"] .tuner-note { font-size: 40px; line-height: 1; text-shadow: none; }
+[data-skin="studio"] .tuner-hz { grid-area: 2 / 2; font-size: 11px; white-space: nowrap; letter-spacing: -0.03em; text-align: center; color: var(--dim); }
+[data-skin="studio"] .metro-main { gap: 4px; }
+[data-skin="studio"] .metro-bpm { display: block; white-space: nowrap; text-align: center; font-size: 30px; line-height: 1; min-width: 0; width: 62px; color: var(--frost); text-shadow: none; }
+[data-skin="studio"] .metro-bpm::after { display: none; }
+[data-skin="studio"] .metro-beats { grid-area: 2 / 1; margin: 0; justify-self: center; }
+[data-skin="studio"] .metro-actions { grid-area: 1 / 2 / 3 / 3; flex-direction: column; gap: 5px; }
+[data-skin="studio"] .metro .pill-btn { padding: 4px 12px; min-width: 70px; justify-content: center; background: #2d2a26; }
+[data-skin="studio"] .round-btn { width: 24px; height: 24px; background: #2d2a26; }
+[data-skin="studio"] .drum-zone { left: 402px; width: 556px; display: block; }
+[data-skin="studio"] .drum { position: absolute; inset: 0; height: auto; background: none; border: 0; box-shadow: none; }
+[data-skin="studio"] :is(.drum-lens, .drum-desc, .drum-item .swatch) { display: none; }
+[data-skin="studio"] .drum-item { font-size: 30px; color: rgba(255, 190, 110, 0.4); }
+[data-skin="studio"] .drum-item.selected { color: #ffd9a3; text-shadow: 0 0 16px rgba(255, 150, 60, 0.8); }
+/* Reflet de la vitre. */
+[data-skin="studio"] .drum-zone::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, rgba(255, 255, 255, 0.10) 0 22%, transparent 22.5%); }
+
+/* --- Entrée et sortie, sur les flancs --------------------------------------- */
+[data-skin="studio"] .fader { position: absolute; top: 86px; bottom: 90px; width: 52px; height: auto; background: none; border: 0; box-shadow: none; }
+[data-skin="studio"] #fader-in { left: 8px; }
+[data-skin="studio"] #fader-out { right: 8px; }
+[data-skin="studio"] .fader-label { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--text); opacity: 1; text-shadow: 0 1px 2px #000; }
+[data-skin="studio"] .fader-thumb { border-radius: 3px; background: linear-gradient(180deg, #8f8c87, #2a2826 42%, #fff 47% 53%, #2a2826 58%, #66635f); }
+[data-skin="studio"] .fader-thumb::after { display: none; }
+[data-skin="studio"] .fader-value { font-size: 12px; color: var(--text); white-space: nowrap; text-shadow: 0 1px 2px #000; }
+
+/* --- Bas : familles d'effets, tiroir des pédales ----------------------------- */
+[data-skin="studio"] .board { position: absolute; left: 68px; right: 68px; bottom: 14px; height: 48px; display: block; }
+[data-skin="studio"] .tabs { height: 48px; gap: 4px; align-items: center; }
+[data-skin="studio"] .tabs::before { content: "PÉDALES"; margin-right: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--text); text-shadow: 0 1px 2px #000; }
+[data-skin="studio"] .tabs button { padding: 8px 12px; border-radius: 18px; font-size: 13px; letter-spacing: 0; color: var(--text); background: rgba(0, 0, 0, 0.4); box-shadow: none; }
+[data-skin="studio"] .tabs button.on { color: var(--text); background: rgba(0, 0, 0, 0.4); }
+[data-skin="studio"] .tabs:has(+ .open) button.on { color: var(--ink); background: #f3e6c9; }
+[data-skin="studio"] .chain { position: absolute; right: 68px; bottom: 14px; width: auto; height: 48px; padding: 0; background: none; border: 0; box-shadow: none; display: flex; align-items: center; z-index: 2; }
+[data-skin="studio"] .chain :is(.widget-title, .chain-flow) { display: none; }
+[data-skin="studio"] .chain-actions { height: 48px; margin: 0; padding: 0; align-items: center; gap: 12px; }
+[data-skin="studio"] .pedals-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 58px;
+  height: 322px;
+  padding: 12px 4px 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2a2724, #171513);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px);
+  transition: opacity 0.22s, transform 0.22s, visibility 0.22s;
+}
+[data-skin="studio"] .pedals-scroll.open { opacity: 1; visibility: visible; transform: none; }
+[data-skin="studio"] .pedals-scroll::-webkit-scrollbar-thumb { background: #8b857a; }
+[data-skin="studio"] .pedals::before { display: none; }
+[data-skin="studio"] .pedals { padding: 4px 16px; gap: 18px; }
+[data-skin="studio"] .knob-dial { background: url(studio/knob-pedal.webp) center / calc(100% - 8px) no-repeat; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.65)); }
+[data-skin="studio"] .knob-ring { display: none; }
+[data-skin="studio"] .knob .knob-cap { background: none; box-shadow: none; inset: 6px; }
+[data-skin="studio"] .knob .knob-cap::after { background: #fff; width: 3px; top: 3px; height: 36%; box-shadow: 0 1px 1px #000; }
+[data-skin="studio"] .pedal {
+  width: 184px;
+  padding: 15px 10px 8px;
+  border-radius: 10px;
+  background: linear-gradient(var(--c), var(--c)), url(studio/pedal.webp) center / 100% 100%;
+  background-blend-mode: multiply;
+  box-shadow: 0 2px 0 #0a0807, 0 10px 12px rgba(0, 0, 0, 0.85);
+}
+[data-skin="studio"] .pedal:not(.on) { filter: brightness(0.9) saturate(0.6); }
+[data-skin="studio"] .pedal:not(.on):hover { filter: brightness(0.9); }
+[data-skin="studio"] .pedal-knobs .knob-name,
+[data-skin="studio"] .pedal-knobs .knob-value { font-size: 11px; color: #fff; opacity: 1; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 5px #000; }
+[data-skin="studio"] .pedal-knobs .knob { width: 55px; }
+[data-skin="studio"] .pedal-knobs.big .knob { width: 62px; }
+[data-skin="studio"] .pedal-knobs.big.three .knob { width: 56px; }
+[data-skin="studio"] .pedal-choice .seg button { font-size: 10.5px; }
+[data-skin="studio"] .pedal-name { font-size: 16px; letter-spacing: 0.03em; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+[data-skin="studio"] .pedal-cat { display: none; }
+[data-skin="studio"] .pedal-led { width: 12px; height: 12px; box-shadow: 0 0 0 2px #a09b94, 0 0 0 3px #000; }
+[data-skin="studio"] .pedal.on .pedal-led { background: radial-gradient(circle at 40% 35%, #fff, #ff4a2e 55%); box-shadow: 0 0 0 2px #a09b94, 0 0 0 3px #000, 0 0 16px 3px #ff4a2e; }
+[data-skin="studio"] .footswitch { width: 46px; height: 46px; margin-top: 2px; background: url(studio/foot.webp) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.7)); }
+[data-skin="studio"] .footswitch:active { box-shadow: none; filter: drop-shadow(0 1px 1px #000) brightness(0.85); }
+
+[data-skin="studio"] :is(.modal-card, .skin-pop) { background: linear-gradient(180deg, #2a2522, #171310); box-shadow: 0 0 0 1px rgba(255, 200, 140, 0.2), 0 30px 80px #000; }
+[data-skin="studio"] .hint { font-size: 12px; color: var(--dim); }

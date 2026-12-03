@@ -327,6 +327,7 @@ const SKINS = [
   { id: "tweed", name: "Tweed 59", desc: "Ampli vintage, ivoire et ambre", swatch: "repeating-linear-gradient(45deg, #c8a46a 0 3px, #8a6a3a 3px 6px)" },
   { id: "inferno", name: "Inferno", desc: "Blackwork : encre, os et épines", swatch: "linear-gradient(135deg, #000 0 42%, #f0ebe3 42% 47%, #000 47% 72%, #8a8a8a 72% 75%, #000 75%)" },
   { id: "insanity", name: "Insanity", desc: "Black metal : épines, chaînes, sang", swatch: "linear-gradient(160deg, #000 0 38%, #d8d1c0 38% 44%, #000 44% 70%, #7a0000 70%)" },
+  { id: "studio", name: "Studio", desc: "Photoréaliste : gros plan sur l'ampli", swatch: "url(studio/face.webp) 28% 14% / 900%" },
 ];
 
 // ------------------------------------------------- formes générées pour les skins
@@ -422,6 +423,10 @@ function blackMetalLogo(text, color = "#0b0b0b") {
 }
 
 function setupSkinShapes() {
+  // Le thème Studio est une scène dessinée en 1360×880, mise à l'échelle de la fenêtre.
+  const fit = () => document.documentElement.style.setProperty("--fit", Math.min(innerWidth / 1360, innerHeight / 880).toFixed(4));
+  fit();
+  window.addEventListener("resize", fit);
   const root = document.documentElement.style;
   root.setProperty("--star-clip", starClip(12, 36));
   root.setProperty("--amp-clip", jaggedClip(34, 26, 13));
@@ -897,6 +902,9 @@ function buildBoard() {
     const b = h("button", "", `${label}<span class="count"></span>`);
     b.dataset.cat = id;
     b.addEventListener("click", () => {
+      // Thème Studio : les pédales sont dans un tiroir, recliquer sur l'onglet ouvert le referme.
+      const drawer = $("pedals-scroll");
+      drawer.classList.toggle("open", id !== currentTab || !drawer.classList.contains("open"));
       currentTab = id;
       syncTabs();
     });
