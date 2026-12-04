@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouveautés — OpenRagnarock</title>
+<meta name="description" content="Ce qui change dans chaque version d'OpenRagnarock.">
+<link rel="icon" href="site/icon.png">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="plate small" href="./">OpenRagnarock</a>
+  <nav>
+    <a href="./#telecharger">Télécharger</a>
+    <a href="https://github.com/natachaaaaa/opnragnarock">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="plate">Nouveautés</h1>
+    <div id="log" aria-live="polite"><p class="panel">Chargement… <a href="https://github.com/natachaaaaa/opnragnarock/releases">Voir les versions sur GitHub</a></p></div>
+  </section>
+</main>
+
+<footer>Logiciel libre, licence GPL-3.0. <a href="https://github.com/natachaaaaa/opnragnarock">Code source sur GitHub</a></footer>
+
+<script>
+const API = "https://api.github.com/repos/natachaaaaa/opnragnarock/";
+const get = (path) => fetch(API + path).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+
+// Toujours du texte brut (textContent) : les messages de commit viennent aussi des contributeurs.
+function el(parent, tag, text = "", props = {}) {
+  return parent.appendChild(Object.assign(document.createElement(tag), { textContent: text }, props));
+}
+
+// Recolle les lignes coupées à 72 caractères ; « - » commence un élément de liste.
+function renderBody(parent, body) {
+  for (const block of body.replace(/[\r`]/g, "").replace(/^Co-Authored-By:.*$/gim, "").split(/\n\s*\n/)) {
+    let item = null, list = null;
+    for (const line of block.split("\n").map((l) => l.trim()).filter(Boolean)) {
+      if (line.startsWith("- ")) {
+        list ??= el(parent, "ul");
+        item = el(list, "li", line.slice(2));
+      } else if (item) item.textContent += " " + line;
+      else item = el(parent, "p", line);
+    }
+  }
+}
+
+// shortcut: 100 versions et 100 commits au plus ; paginer quand une version ancienne perdra sa liste.
+Promise.all([get("releases?per_page=100"), get("commits?sha=main&per_page=100")])
+  .then(([releases, commits]) => {
+    // La CI crée chaque version sur un commit précis : il ouvre le groupe, les commits plus anciens suivent.
+    const groups = new Map(releases.map((r) => [r.target_commitish, []]));
+    let current = null;
+    for (const c of commits) {
+      current = groups.get(c.sha) ?? current;
+      if (current && c.parents.length < 2) current.push(c);
+    }
+    const log = document.getElementById("log");
+    log.textContent = "";
+    for (const r of releases) {
+      const card = el(log, "article", "", { className: "panel release" });
+      el(card, "h2", r.name || r.tag_name);
+      el(card, "time", new Date(r.published_at).toLocaleDateString("fr-FR", { dateStyle: "long" }), { dateTime: r.published_at });
+      for (const c of groups.get(r.target_commitish)) {
+        const [title, ...body] = c.commit.message.split("\n");
+        el(card, "h3", title);
+        renderBody(card, body.join("\n"));
+      }
+      el(card, "a", "Télécharger cette version", { href: r.html_url, className: "btn" });
+    }
+  })
+  .catch(() => {
+    document.querySelector("#log p")?.firstChild.replaceWith("Impossible de charger la liste pour le moment. ");
+  });
+</script>
+</body>
+</html>

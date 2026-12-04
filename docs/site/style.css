@@ -98,6 +98,15 @@ figcaption { margin-top: 10px; font-weight: 700; text-shadow: 0 1px 3px #000; }
 .downloads h3 { font-size: 26px; margin-bottom: 14px; }
 .downloads a:not(.btn) { display: block; width: fit-content; margin-top: 14px; }
 .downloads p { margin: 14px 0 0; font-size: 16px; }
+/* Page des nouveautés. */
+.hero h1.plate { font-size: 30px; line-height: 1.2; margin: 0 0 22px; }
+.release { margin-bottom: 26px; overflow-wrap: anywhere; }
+.release h2 { margin: 0; font: italic 700 28px/1.2 Georgia, "Times New Roman", serif; }
+.release h3 { margin: 22px 0 6px; }
+.hero .release p, .release li { margin: 6px 0; font-size: 17px; }
+.release ul { margin: 6px 0; padding-left: 22px; }
+.release .btn { margin-top: 22px; }
+
 footer { padding: 10px 0 48px; text-shadow: 0 1px 3px #000; }
 
 @media (max-width: 600px) {
