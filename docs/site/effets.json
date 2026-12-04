@@ -1,0 +1,626 @@
+[
+  {
+    "category": "dynamics",
+    "description": "Coupe le souffle quand tu ne joues pas",
+    "id": "gate",
+    "name": "Noise Gate",
+    "params": [
+      {
+        "choices": [],
+        "name": "Seuil"
+      },
+      {
+        "choices": [],
+        "name": "Relâche"
+      }
+    ]
+  },
+  {
+    "category": "dynamics",
+    "description": "Égalise le volume des notes, indispensable en slap",
+    "id": "comp",
+    "name": "Compresseur",
+    "params": [
+      {
+        "choices": [],
+        "name": "Seuil"
+      },
+      {
+        "choices": [],
+        "name": "Ratio"
+      },
+      {
+        "choices": [],
+        "name": "Attaque"
+      },
+      {
+        "choices": [],
+        "name": "Relâche"
+      },
+      {
+        "choices": [],
+        "name": "Gain"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "dynamics",
+    "description": "Efface l'attaque et fait monter chaque note en douceur (effet violon)",
+    "id": "swell",
+    "name": "Swell",
+    "params": [
+      {
+        "choices": [],
+        "name": "Seuil"
+      },
+      {
+        "choices": [],
+        "name": "Montée"
+      }
+    ]
+  },
+  {
+    "category": "drive",
+    "description": "Préampli propre qui pousse l'ampli, avec graves/aigus",
+    "id": "boost",
+    "name": "Boost",
+    "params": [
+      {
+        "choices": [],
+        "name": "Gain"
+      },
+      {
+        "choices": [],
+        "name": "Aigus"
+      },
+      {
+        "choices": [],
+        "name": "Graves"
+      }
+    ]
+  },
+  {
+    "category": "pitch",
+    "description": "Ajoute une octave en dessous (sub) et/ou au-dessus",
+    "id": "octave",
+    "name": "Octaver",
+    "params": [
+      {
+        "choices": [],
+        "name": "Sub -1"
+      },
+      {
+        "choices": [],
+        "name": "Octave +1"
+      },
+      {
+        "choices": [],
+        "name": "Direct"
+      }
+    ]
+  },
+  {
+    "category": "filter",
+    "description": "Filtre qui s'ouvre avec ton attaque (funk, synth)",
+    "id": "envf",
+    "name": "Auto-Wah",
+    "params": [
+      {
+        "choices": [],
+        "name": "Sensibilité"
+      },
+      {
+        "choices": [],
+        "name": "Plage"
+      },
+      {
+        "choices": [],
+        "name": "Résonance"
+      },
+      {
+        "choices": [
+          "Grave",
+          "Médium",
+          "Aigu"
+        ],
+        "name": "Filtre"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "filter",
+    "description": "Wah-wah classique : à la pédale ou automatique",
+    "id": "wah",
+    "name": "Wah",
+    "params": [
+      {
+        "choices": [
+          "Pédale",
+          "Auto"
+        ],
+        "name": "Mode"
+      },
+      {
+        "choices": [],
+        "name": "Pédale"
+      },
+      {
+        "choices": [],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Résonance"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "pitch",
+    "description": "Transpose ta basse (octave, quinte…)",
+    "id": "pitch",
+    "name": "Pitch Shift",
+    "params": [
+      {
+        "choices": [],
+        "name": "Demi-tons"
+      },
+      {
+        "choices": [],
+        "name": "Fin"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "pitch",
+    "description": "Double le son légèrement désaccordé : épais et large",
+    "id": "detune",
+    "name": "Detune",
+    "params": [
+      {
+        "choices": [],
+        "name": "Écart"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "drive",
+    "description": "Saturation : crunch, overdrive ou fuzz",
+    "id": "drive",
+    "name": "Drive",
+    "params": [
+      {
+        "choices": [
+          "Crunch",
+          "Overdrive",
+          "Fuzz"
+        ],
+        "name": "Type"
+      },
+      {
+        "choices": [],
+        "name": "Gain"
+      },
+      {
+        "choices": [],
+        "name": "Tonalité"
+      },
+      {
+        "choices": [],
+        "name": "Niveau"
+      },
+      {
+        "choices": [],
+        "name": "Blend"
+      }
+    ]
+  },
+  {
+    "category": "drive",
+    "description": "Distorsion métal haut gain : serrée, mordante, médiums creusés",
+    "id": "thrash",
+    "name": "Thrash",
+    "params": [
+      {
+        "choices": [],
+        "name": "Gain"
+      },
+      {
+        "choices": [],
+        "name": "Tight"
+      },
+      {
+        "choices": [],
+        "name": "Médiums"
+      },
+      {
+        "choices": [],
+        "name": "Présence"
+      },
+      {
+        "choices": [],
+        "name": "Niveau"
+      },
+      {
+        "choices": [],
+        "name": "Blend"
+      }
+    ]
+  },
+  {
+    "category": "drive",
+    "description": "Ampli basse : préampli, blend clair/saturé, EQ",
+    "id": "amp",
+    "name": "Fenrir (ampli)",
+    "params": [
+      {
+        "choices": [],
+        "name": "Drive"
+      },
+      {
+        "choices": [],
+        "name": "Blend"
+      },
+      {
+        "choices": [],
+        "name": "Basses"
+      },
+      {
+        "choices": [],
+        "name": "Médiums"
+      },
+      {
+        "choices": [],
+        "name": "Aigus"
+      },
+      {
+        "choices": [],
+        "name": "Volume"
+      }
+    ]
+  },
+  {
+    "category": "drive",
+    "description": "Ampli guitare 3 canaux : clean, crunch, lead",
+    "id": "gamp",
+    "name": "Skoll (ampli guitare)",
+    "params": [
+      {
+        "choices": [
+          "Clean",
+          "Crunch",
+          "Lead"
+        ],
+        "name": "Canal"
+      },
+      {
+        "choices": [],
+        "name": "Gain"
+      },
+      {
+        "choices": [],
+        "name": "Graves"
+      },
+      {
+        "choices": [],
+        "name": "Médiums"
+      },
+      {
+        "choices": [],
+        "name": "Aigus"
+      },
+      {
+        "choices": [],
+        "name": "Présence"
+      },
+      {
+        "choices": [],
+        "name": "Master"
+      }
+    ]
+  },
+  {
+    "category": "filter",
+    "description": "Simulation de haut-parleurs (indispensable au casque)",
+    "id": "cab",
+    "name": "Baffle",
+    "params": [
+      {
+        "choices": [
+          "4x10",
+          "8x10",
+          "1x15",
+          "4x12",
+          "2x12",
+          "1x12"
+        ],
+        "name": "Modèle"
+      },
+      {
+        "choices": [],
+        "name": "Brillance"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "filter",
+    "description": "Égaliseur graphique",
+    "id": "eq",
+    "name": "EQ 5 bandes",
+    "params": [
+      {
+        "choices": [],
+        "name": "80 Hz"
+      },
+      {
+        "choices": [],
+        "name": "250 Hz"
+      },
+      {
+        "choices": [],
+        "name": "800 Hz"
+      },
+      {
+        "choices": [],
+        "name": "2.5 kHz"
+      },
+      {
+        "choices": [],
+        "name": "6 kHz"
+      }
+    ]
+  },
+  {
+    "category": "drive",
+    "description": "Son 8-bit, numérique et sale",
+    "id": "crush",
+    "name": "Bitcrusher",
+    "params": [
+      {
+        "choices": [],
+        "name": "Bits"
+      },
+      {
+        "choices": [],
+        "name": "Réduction"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "Sons métalliques, de cloche ou de robot",
+    "id": "ring",
+    "name": "Ring Mod",
+    "params": [
+      {
+        "choices": [],
+        "name": "Fréquence"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "Son large et chatoyant (graves préservés)",
+    "id": "chorus",
+    "name": "Chorus",
+    "params": [
+      {
+        "choices": [],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Profondeur"
+      },
+      {
+        "choices": [],
+        "name": "Coupe-bas"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "Effet « avion », balayage métallique",
+    "id": "flanger",
+    "name": "Flanger",
+    "params": [
+      {
+        "choices": [],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Profondeur"
+      },
+      {
+        "choices": [],
+        "name": "Réinjection"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "Balayage tournoyant",
+    "id": "phaser",
+    "name": "Phaser",
+    "params": [
+      {
+        "choices": [],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Profondeur"
+      },
+      {
+        "choices": [],
+        "name": "Réinjection"
+      },
+      {
+        "choices": [
+          "4",
+          "6",
+          "8"
+        ],
+        "name": "Étages"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "La hauteur ondule, façon vieil ampli ou cassette",
+    "id": "vibrato",
+    "name": "Vibrato",
+    "params": [
+      {
+        "choices": [],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Profondeur"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "Cabine rotative : tourbillon lent ou rapide (orgue, psyché)",
+    "id": "rotary",
+    "name": "Rotary",
+    "params": [
+      {
+        "choices": [
+          "Lent",
+          "Rapide"
+        ],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Profondeur"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "modulation",
+    "description": "Variation rythmique du volume",
+    "id": "trem",
+    "name": "Trémolo",
+    "params": [
+      {
+        "choices": [],
+        "name": "Vitesse"
+      },
+      {
+        "choices": [],
+        "name": "Profondeur"
+      },
+      {
+        "choices": [
+          "Sinus",
+          "Carré"
+        ],
+        "name": "Forme"
+      }
+    ]
+  },
+  {
+    "category": "space",
+    "description": "Écho",
+    "id": "delay",
+    "name": "Delay",
+    "params": [
+      {
+        "choices": [],
+        "name": "Temps"
+      },
+      {
+        "choices": [],
+        "name": "Répétitions"
+      },
+      {
+        "choices": [],
+        "name": "Tonalité"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  },
+  {
+    "category": "space",
+    "description": "Réverbération (graves préservés)",
+    "id": "reverb",
+    "name": "Reverb",
+    "params": [
+      {
+        "choices": [],
+        "name": "Taille"
+      },
+      {
+        "choices": [],
+        "name": "Amorti"
+      },
+      {
+        "choices": [],
+        "name": "Coupe-bas"
+      },
+      {
+        "choices": [],
+        "name": "Mix"
+      }
+    ]
+  }
+]

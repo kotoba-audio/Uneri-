@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les effets — OpenRagnarock</title>
+<meta name="description" content="Tous les effets et amplis d'OpenRagnarock, avec leurs réglages.">
+<link rel="icon" href="site/icon.png">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="plate small" href="./">OpenRagnarock</a>
+  <nav>
+    <a href="./#son">Le son</a>
+    <a href="effets.html" aria-current="page">Les effets</a>
+    <a href="./#skins">Les skins</a>
+    <a href="./#telecharger">Télécharger</a>
+    <a href="changelog.html">Nouveautés</a>
+    <a href="https://github.com/natachaaaaa/opnragnarock">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="plate">Les effets</h1>
+    <p id="count" aria-live="polite">Chargement…</p>
+    <div id="fx"></div>
+  </section>
+</main>
+
+<footer>Logiciel libre, licence GPL-3.0. <a href="https://github.com/natachaaaaa/opnragnarock">Code source sur GitHub</a></footer>
+
+<script>
+const CATEGORIES = {
+  dynamics: "Dynamique", drive: "Saturation et amplis", filter: "Filtres",
+  pitch: "Pitch", modulation: "Modulation", space: "Espace",
+};
+
+function el(parent, tag, text = "", className = "") {
+  return parent.appendChild(Object.assign(document.createElement(tag), { textContent: text, className }));
+}
+
+// Fichier tiré du logiciel ; un test de state.rs échoue s'il n'est plus à jour.
+fetch("site/effets.json")
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then((all) => {
+    document.getElementById("count").textContent = `${all.length} blocs à combiner : effets, amplis et baffle.`;
+    const root = document.getElementById("fx");
+    for (const id of new Set(all.map((f) => f.category))) {
+      const section = el(root, "section", "", "fx-group");
+      el(section, "h2", CATEGORIES[id] ?? id, "plate small");
+      const cards = el(section, "div", "", "cloth cards");
+      for (const f of all.filter((x) => x.category === id)) {
+        const card = el(cards, "article");
+        el(card, "h3", f.name);
+        el(card, "p", f.description);
+        const list = el(card, "ul", "", "knobs");
+        for (const p of f.params) el(list, "li", p.choices.length ? `${p.name} : ${p.choices.join(", ")}` : p.name);
+      }
+    }
+  })
+  .catch(() => {
+    document.getElementById("count").textContent = "Impossible de charger la liste. Recharge la page.";
+  });
+</script>
+</body>
+</html>

@@ -213,4 +213,29 @@ mod tests {
             assert_eq!(settings_from_json(&settings_to_json(&s)), s, "{}", style.id);
         }
     }
+
+    /// La page « Effets » du site lit ce fichier. Pour le mettre à jour :
+    /// `OPENRAGNAROCK_UPDATE_SITE=1 cargo test -p openragnarock-app site_effects`
+    #[test]
+    fn site_effects_up_to_date() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/site/effets.json");
+        let fx: Vec<Value> = FxKind::ALL
+            .iter()
+            .map(|&k| {
+                let params: Vec<_> =
+                    k.params().iter().map(|p| json!({ "name": p.name, "choices": p.choices })).collect();
+                json!({
+                    "id": k.id(), "name": k.name(), "description": k.description(),
+                    "category": category(k), "params": params,
+                })
+            })
+            .collect();
+        let expected = Value::from(fx);
+        if std::env::var_os("OPENRAGNAROCK_UPDATE_SITE").is_some() {
+            std::fs::write(path, serde_json::to_string_pretty(&expected).unwrap() + "\n").unwrap();
+        }
+        let current: Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default()).unwrap_or_default();
+        assert_eq!(current, expected, "docs/site/effets.json n'est plus à jour (voir le commentaire du test)");
+    }
 }
