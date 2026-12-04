@@ -1,0 +1,112 @@
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  color: #f6f1e4;
+  font: 18px/1.55 "Bahnschrift", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  background: linear-gradient(rgba(0, 14, 9, 0.35), rgba(0, 14, 9, 0.5)), url(tolex.webp) #12352a;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+main, .top, footer { width: min(1160px, 100% - 40px); margin-inline: auto; }
+section { margin: 88px 0; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 18px 0; }
+.top nav { display: flex; gap: 6px 24px; flex-wrap: wrap; }
+.top nav a { text-decoration: none; text-shadow: 0 1px 3px #000; padding: 6px 0; }
+.top nav a:hover { text-decoration: underline; }
+
+/* Plaque de laiton vissée. */
+.plate {
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 10px 46px;
+  position: relative;
+  font: italic 700 30px/1.2 Georgia, "Times New Roman", serif;
+  color: #2c1d08;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.75);
+  border-radius: 4px;
+  background: repeating-linear-gradient(rgba(255, 255, 255, 0.07) 0 1px, rgba(60, 35, 0, 0.05) 1px 2px, transparent 2px 3px), linear-gradient(100deg, #efdfae, #c9ab6a 55%, #dcc388);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 #fff3cf, inset 0 -1px 0 #7d6331;
+}
+.plate::before, .plate::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: linear-gradient(40deg, transparent 43%, #333 44% 56%, transparent 57%), radial-gradient(circle at 35% 30%, #c9c9c9, #666);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.plate::before { left: 14px; }
+.plate::after { right: 14px; }
+.plate.small { margin: 0; font-size: 19px; padding: 7px 38px; }
+
+/* Façade en nickel brossé. */
+.panel {
+  position: relative;
+  padding: 40px 48px;
+  color: #1c1a16;
+  border-radius: 10px;
+  background: url(nickel.webp) center / 100% 100% #dcd8d2;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.hero { margin-top: 24px; }
+.hero h1 { margin: 0 64px 10px 0; font: italic 700 clamp(34px, 5.4vw, 62px)/1.08 Georgia, "Times New Roman", serif; text-shadow: 0 1px 0 #fff; }
+.hero .panel p { margin: 0 0 22px; font-size: 20px; }
+.hero .panel .buttons { margin: 0; display: flex; gap: 12px; flex-wrap: wrap; }
+.jewel {
+  position: absolute;
+  right: 44px;
+  top: 44px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff 0 7%, #ffb07a 20%, #f03a12 52%, #8a1404 90%);
+  box-shadow: 0 0 0 5px #b9b6b1, 0 0 0 6px #555, 0 0 34px 10px rgba(255, 80, 30, 0.55);
+}
+.shot { margin-top: 28px; border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); }
+
+.btn { display: inline-block; padding: 12px 24px; border-radius: 26px; text-decoration: none; font-weight: 700; color: #1c1a16; background: rgba(0, 0, 0, 0.1); box-shadow: inset 0 0 0 2px #1c1a16; }
+.btn.main { color: #f6f1e4; background: #1c1a16; }
+.btn:hover { background: #3b362d; color: #f6f1e4; }
+:focus-visible { outline: 3px solid #ff8a3a; outline-offset: 3px; }
+
+/* Toile de haut-parleur et passepoil. */
+.cloth {
+  padding: 34px;
+  border-radius: 14px;
+  border: 7px solid #cfc3a4;
+  background: url(cloth.webp) 0 0 / 293px #8f8468;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.cards article { padding: 20px 24px; border-radius: 8px; background: #171614; box-shadow: 0 0 0 3px #8b8781, 0 6px 14px rgba(0, 0, 0, 0.55); }
+h3 { margin: 0 0 6px; font-size: 21px; line-height: 1.25; }
+.cards h3 { color: #ffc985; }
+.cards p { margin: 0; font-size: 17px; }
+
+.skins { display: grid; gap: 26px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+figure { margin: 0; }
+figure img { width: 100%; border-radius: 8px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6); }
+figcaption { margin-top: 10px; font-weight: 700; text-shadow: 0 1px 3px #000; }
+
+.downloads { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.downloads h3 { font-size: 26px; margin-bottom: 14px; }
+.downloads a:not(.btn) { display: block; width: fit-content; margin-top: 14px; }
+.downloads p { margin: 14px 0 0; font-size: 16px; }
+footer { padding: 10px 0 48px; text-shadow: 0 1px 3px #000; }
+
+@media (max-width: 600px) {
+  section { margin: 60px 0; }
+  .top nav { gap: 6px 16px; font-size: 16px; }
+  .panel { padding: 28px 24px; }
+  .hero h1 { margin-right: 52px; }
+  .jewel { right: 24px; top: 28px; }
+  .cloth { padding: 16px; }
+  .hero br { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
