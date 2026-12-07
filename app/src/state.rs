@@ -145,7 +145,7 @@ impl Default for Persisted {
             settings: None,
             metro_bpm: 100.0,
             metro_volume: 0.4,
-            skin: "fenrir".into(),
+            skin: "glass".into(),
             instrument: "bass".into(),
         }
     }
@@ -153,25 +153,25 @@ impl Default for Persisted {
 
 fn config_path() -> Option<PathBuf> {
     // Dossier de configuration alternatif (tests, captures d'écran…).
-    if let Some(dir) = std::env::var_os("OPENRAGNAROCK_CONFIG_DIR") {
+    if let Some(dir) = std::env::var_os("KOTOBA_UNERI_CONFIG_DIR") {
         return Some(PathBuf::from(dir).join("state.json"));
     }
     let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
-    Some(base.join("OpenRagnarock").join("state.json"))
+    Some(base.join("Kotoba Audio").join("Uneri").join("state.json"))
 }
 
 /// Dossier des données locales non sauvegardées (cache de la WebView…) :
-/// `%LOCALAPPDATA%\OpenRagnarock` sous Windows.
+/// `%LOCALAPPDATA%\Kotoba Audio\Uneri` sous Windows.
 pub fn data_dir() -> Option<PathBuf> {
-    if let Some(dir) = std::env::var_os("OPENRAGNAROCK_CONFIG_DIR") {
+    if let Some(dir) = std::env::var_os("KOTOBA_UNERI_CONFIG_DIR") {
         return Some(PathBuf::from(dir));
     }
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
-        .map(|base| base.join("OpenRagnarock"))
+        .map(|base| base.join("Kotoba Audio").join("Uneri"))
 }
 
 impl Persisted {
@@ -207,6 +207,11 @@ mod tests {
     use super::*;
 
     #[test]
+    fn defaults_are_branded() {
+        assert_eq!(Persisted::default().skin, "glass");
+    }
+
+    #[test]
     fn settings_roundtrip() {
         for style in STYLES {
             let s = style.settings();
@@ -215,7 +220,7 @@ mod tests {
     }
 
     /// La page « Effets » du site lit ce fichier. Pour le mettre à jour :
-    /// `OPENRAGNAROCK_UPDATE_SITE=1 cargo test -p openragnarock-app site_effects`
+    /// `KOTOBA_UNERI_UPDATE_SITE=1 cargo test -p kotoba-uneri-app site_effects`
     #[test]
     fn site_effects_up_to_date() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/site/effets.json");
@@ -231,7 +236,7 @@ mod tests {
             })
             .collect();
         let expected = Value::from(fx);
-        if std::env::var_os("OPENRAGNAROCK_UPDATE_SITE").is_some() {
+        if std::env::var_os("KOTOBA_UNERI_UPDATE_SITE").is_some() {
             std::fs::write(path, serde_json::to_string_pretty(&expected).unwrap() + "\n").unwrap();
         }
         let current: Value =

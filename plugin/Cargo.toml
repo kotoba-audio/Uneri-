@@ -1,5 +1,5 @@
 [package]
-name = "openragnarock"
+name = "kotoba-uneri"
 description = "Simulateur d'ampli basse open source (VST3 / CLAP / standalone)"
 version.workspace = true
 edition.workspace = true

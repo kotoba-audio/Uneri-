@@ -270,7 +270,7 @@
     "category": "drive",
     "description": "Ampli basse : préampli, blend clair/saturé, EQ",
     "id": "amp",
-    "name": "Fenrir (ampli)",
+    "name": "Shinkai (ampli)",
     "params": [
       {
         "choices": [],
@@ -302,7 +302,7 @@
     "category": "drive",
     "description": "Ampli guitare 3 canaux : clean, crunch, lead",
     "id": "gamp",
-    "name": "Skoll (ampli guitare)",
+    "name": "Arashi (ampli guitare)",
     "params": [
       {
         "choices": [

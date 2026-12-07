@@ -1,12 +1,12 @@
-//! OpenRagnarock — application autonome.
+//! Kotoba Uneri — application autonome.
 //!
 //! L'interface est une page web (HTML/CSS/JS dans `app/ui/`) affichée par une WebView
 //! native (wry : WebView2 sous Windows). Le son, lui, est entièrement en Rust.
-//! Lancer avec `cargo run -p openragnarock-app --release`.
+//! Lancer avec `cargo run -p kotoba-uneri-app --release`.
 //!
 //! Développement :
-//! - `OPENRAGNAROCK_UI_DIR=app/ui` : lit l'interface depuis le disque (F5 pour recharger) ;
-//! - `openragnarock --dump-ui-mock app/ui/dev-mock.js` : génère l'état factice qui permet
+//! - `KOTOBA_UNERI_UI_DIR=app/ui` : lit l'interface depuis le disque (F5 pour recharger) ;
+//! - `kotoba-uneri --dump-ui-mock app/ui/dev-mock.js` : génère l'état factice qui permet
 //!   d'ouvrir `app/ui/index.html` directement dans un navigateur.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -59,7 +59,7 @@ fn main() -> wry::Result<()> {
         }
     }
     let window = builder
-        .with_title("OpenRagnarock")
+        .with_title("Kotoba Uneri")
         .with_inner_size(LogicalSize::new(1360.0, 880.0))
         .with_min_inner_size(LogicalSize::new(1120.0, 760.0))
         .build(&event_loop)

@@ -1,5 +1,5 @@
 ﻿/* =============================================================================
-   OpenRagnarock — thème « Fenrir »
+   Kotoba Uneri — base commune (thème « Yoru »)
    Cuir noir, cuivre patiné, verre fumé et lueur de givre.
    ========================================================================== */
 
@@ -21,6 +21,7 @@
   --copper-lo: #6d3f22;
   --glass: rgba(16, 22, 32, 0.72);
   --radius: 18px;
+  --kotoba: url("data:image/png;base64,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");
   --font: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
@@ -92,19 +93,15 @@ main {
 }
 
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-rune {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 20px;
-  color: var(--frost-2);
-  background: radial-gradient(circle at 50% 40%, #1d3442, #0a1118);
-  box-shadow: inset 0 0 0 1px rgba(111, 216, 255, 0.35), 0 0 18px rgba(111, 216, 255, 0.35);
-  text-shadow: 0 0 10px var(--frost);
+.kotoba-mark {
+  display: block;
+  aspect-ratio: 330 / 108;
+  background-color: currentColor;
+  -webkit-mask: var(--kotoba) center / contain no-repeat;
+  mask: var(--kotoba) center / contain no-repeat;
 }
-.brand-word { font-size: 15px; letter-spacing: 0.32em; color: var(--dim); font-weight: 300; }
+.brand-mark { width: 64px; color: var(--text); }
+.brand-word { font-size: 17px; letter-spacing: 0.04em; white-space: nowrap; color: var(--dim); font-weight: 300; }
 .brand-word b { color: var(--text); font-weight: 600; }
 .instrument-switch { margin-left: 14px; }
 .instrument-switch button { padding: 5px 12px; letter-spacing: 0.14em; font-weight: 600; }
@@ -508,7 +505,7 @@ main {
 .fader-value { font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
 
 /* =============================================================================
-   Tête d'ampli « FENRIR »
+   Tête d'ampli « SHINKAI »
    ========================================================================== */
 
 .amp {
@@ -975,23 +972,15 @@ select option { background: #11151c; }
 .amp-logo-bm, .skin-chains, .skin-overlay, .skin-marquee { display: none; }
 
 /* =============================================================================
-   Menu des skins
+   Options > Apparence (choix du thème)
    ========================================================================== */
 
-.skin-menu { position: relative; }
-.skin-pop {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 10px);
-  z-index: 15;
-  width: 300px;
-  padding: 12px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #171c26, #0e1117);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.7);
-}
-.skin-pop[hidden] { display: none; }
-.skin-pop-title { margin: 0 4px 8px; font-size: 10px; letter-spacing: 0.3em; color: var(--dim); }
+.modal-tabs { margin-bottom: 6px; }
+.modal-tabs button { padding: 6px 18px; font-size: 12px; }
+.skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.about { margin: 16px 0 0; font-size: 11px; text-align: center; color: var(--dim); }
+.amp-rune .kotoba-mark { width: 72%; }
+
 .skin-item {
   display: grid;
   grid-template-columns: 54px 1fr;
@@ -1027,4 +1016,14 @@ select option { background: #11151c; }
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   transform: translate(-50%, -130%);
+}
+
+/* Fenêtres étroites (jusqu'au minimum de 1120 px) : le bouton Options et le baffle
+   doivent rester visibles. Les niveaux restent lisibles sur les faders. */
+@media (max-width: 1300px) {
+  :root:not([data-skin="studio"]) .mini-meters { display: none; }
+  :root:not([data-skin="studio"]) .preset-display { min-width: 240px; }
+  :root:not([data-skin="studio"]) .amp-plate { grid-template-columns: 260px 1fr 230px; padding: 0 12px; }
+  :root:not([data-skin="studio"]) .amp-knobs { gap: 4px; }
+  :root:not([data-skin="studio"]) .knob.amp-knob { width: 76px; }
 }

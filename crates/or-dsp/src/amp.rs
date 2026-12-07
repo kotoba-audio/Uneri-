@@ -1,4 +1,4 @@
-//! **Fenrir** — ampli basse « boîte grise ».
+//! **Shinkai** — ampli basse « boîte grise ».
 //!
 //! Chaîne interne :
 //! ```text
@@ -22,9 +22,9 @@ use crate::filter::{Biquad, FilterKind};
 use crate::oversampling::{Factor, Oversampler};
 use crate::{db_to_gain, Processor};
 
-/// Réglages de Fenrir (valeurs « humaines », converties en interne).
+/// Réglages de Shinkai (valeurs « humaines », converties en interne).
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct FenrirSettings {
+pub struct ShinkaiSettings {
     /// Gain du préampli, 0..=10.
     pub drive: f32,
     /// 0 = tout clair, 1 = tout saturé.
@@ -35,15 +35,15 @@ pub struct FenrirSettings {
     pub volume_db: f32,
 }
 
-impl Default for FenrirSettings {
+impl Default for ShinkaiSettings {
     fn default() -> Self {
         Self { drive: 4.0, blend: 0.5, bass_db: 0.0, mid_db: 0.0, treble_db: 0.0, volume_db: 0.0 }
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct Fenrir {
-    settings: FenrirSettings,
+pub struct Shinkai {
+    settings: ShinkaiSettings,
     sample_rate: f32,
     os_factor: Factor,
 
@@ -59,10 +59,10 @@ pub struct Fenrir {
 /// Biais du waveshaper (asymétrie).
 const BIAS: f32 = 0.2;
 
-impl Default for Fenrir {
+impl Default for Shinkai {
     fn default() -> Self {
         Self {
-            settings: FenrirSettings::default(),
+            settings: ShinkaiSettings::default(),
             sample_rate: 48_000.0,
             os_factor: Factor::X4,
             hp: Biquad::default(),
@@ -76,14 +76,14 @@ impl Default for Fenrir {
     }
 }
 
-impl Fenrir {
-    pub fn settings(&self) -> FenrirSettings {
+impl Shinkai {
+    pub fn settings(&self) -> ShinkaiSettings {
         self.settings
     }
 
     /// Met à jour les réglages. Peu coûteux mais recalcule les filtres : à appeler
     /// une fois par bloc, pas à chaque échantillon.
-    pub fn set_settings(&mut self, s: FenrirSettings) {
+    pub fn set_settings(&mut self, s: ShinkaiSettings) {
         self.settings = s;
         let fs = self.sample_rate;
         self.bass.set(FilterKind::LowShelf { freq: 100.0, gain_db: s.bass_db }, fs);
@@ -99,7 +99,7 @@ impl Fenrir {
     }
 }
 
-impl Processor for Fenrir {
+impl Processor for Shinkai {
     fn prepare(&mut self, sample_rate: f32) {
         self.sample_rate = sample_rate;
         self.hp.set(FilterKind::HighPass { freq: 35.0, q: 0.707 }, sample_rate);
@@ -147,9 +147,9 @@ mod tests {
 
     #[test]
     fn output_is_finite_and_bounded() {
-        let mut amp = Fenrir::default();
+        let mut amp = Shinkai::default();
         amp.prepare(48_000.0);
-        amp.set_settings(FenrirSettings { drive: 10.0, blend: 1.0, ..Default::default() });
+        amp.set_settings(ShinkaiSettings { drive: 10.0, blend: 1.0, ..Default::default() });
         for n in 0..48_000 {
             let x = (2.0 * std::f32::consts::PI * 55.0 * n as f32 / 48_000.0).sin();
             let y = amp.process_sample(x);
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn silence_in_silence_out() {
-        let mut amp = Fenrir::default();
+        let mut amp = Shinkai::default();
         amp.prepare(44_100.0);
         let mut buf = vec![0.0; 1024];
         amp.process(&mut buf);

@@ -1,5 +1,5 @@
 /* =============================================================================
-   Skins. Le thème par défaut (« fenrir ») est dans style.css ; chaque skin ci-dessous
+   Skins. Le thème par défaut (« glass ») est dans glass.css ; chaque skin ci-dessous
    redéfinit les variables puis habille les éléments marquants.
    Ajouter un skin : un bloc [data-skin="nom"] ici + une entrée dans SKINS (app.js).
    ========================================================================== */
@@ -49,14 +49,6 @@
   border-bottom: 1px solid var(--ember);
   box-shadow: 0 0 18px rgba(255, 43, 214, 0.45);
 }
-[data-skin="cyber"] .brand-rune {
-  border-radius: 4px;
-  transform: rotate(45deg);
-  background: #06050c;
-  box-shadow: inset 0 0 0 1px var(--frost), 0 0 16px var(--frost);
-}
-[data-skin="cyber"] .brand-rune { font-size: 0; }
-[data-skin="cyber"] .brand-rune::after { content: "ᚠ"; font-size: 18px; transform: rotate(-45deg); }
 [data-skin="cyber"] .brand-word { letter-spacing: 0.25em; }
 [data-skin="cyber"] .brand-word b { color: var(--ember); text-shadow: 0 0 10px var(--ember); }
 [data-skin="cyber"] .preset-display {
@@ -236,7 +228,6 @@
 [data-skin="tweed"] .pedal-name,
 [data-skin="tweed"] .drum-item { font-family: "Georgia", "Times New Roman", serif; }
 [data-skin="tweed"] .brand-word b { color: #f3e3c3; font-style: italic; }
-[data-skin="tweed"] .brand-rune { background: radial-gradient(circle, #3a2414, #1a0e06); box-shadow: 0 0 0 2px #c9a66b, 0 0 16px rgba(255, 179, 71, 0.5); color: var(--frost-2); }
 [data-skin="tweed"] .preset-display { background: linear-gradient(180deg, #120b05, #241709); box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px rgba(201, 166, 107, 0.5); }
 [data-skin="tweed"] #preset-name { font-style: italic; text-shadow: 0 0 14px rgba(255, 179, 71, 0.6); }
 
@@ -377,8 +368,7 @@
 [data-skin="inferno"] .glass,
 [data-skin="inferno"] .amp-plate,
 [data-skin="inferno"] .pedal,
-[data-skin="inferno"] .modal-card,
-[data-skin="inferno"] .skin-pop {
+[data-skin="inferno"] .modal-card {
   background:
     var(--thorn-tl) top 4px left 4px / 30px no-repeat,
     var(--thorn-tr) top 4px right 4px / 30px no-repeat,
@@ -411,12 +401,6 @@
   background: var(--thorn-vine) repeat-x center / 160px 18px;
   opacity: 0.7;
   pointer-events: none;
-}
-[data-skin="inferno"] .brand-rune {
-  background: #000;
-  box-shadow: inset 0 0 0 1px var(--text);
-  text-shadow: none;
-  color: var(--text);
 }
 [data-skin="inferno"] .brand-word { font-size: 21px; letter-spacing: 0.06em; color: var(--text); }
 [data-skin="inferno"] .brand-word b { font-weight: 400; }
@@ -645,7 +629,6 @@
 }
 [data-skin="insanity"] .brand-word { color: var(--dim); letter-spacing: 0.35em; }
 [data-skin="insanity"] .brand-word b { color: var(--bone); }
-[data-skin="insanity"] .brand-rune { color: #c00; background: #000; box-shadow: 0 0 0 1px #3a0000, 0 0 22px rgba(170, 0, 0, 0.6); text-shadow: 0 0 10px #f00; }
 [data-skin="insanity"] .preset-display { background: #000; box-shadow: inset 0 0 0 1px #2a2620; }
 [data-skin="insanity"] .preset-kicker { color: #900; }
 [data-skin="insanity"] #preset-name { letter-spacing: 0.18em; text-shadow: none; }
@@ -848,3 +831,8 @@
   [data-skin="insanity"].rage .skin-chains,
   [data-skin="insanity"] .drum-item.selected { animation: none; }
 }
+
+/* Couleur de la marque コトバ selon le thème. */
+[data-skin="cyber"] .brand-mark { color: var(--ember); filter: drop-shadow(0 0 6px var(--ember)); }
+[data-skin="tweed"] .brand-mark { color: #f3e3c3; }
+[data-skin="insanity"] .brand-mark { color: #c00; filter: drop-shadow(0 0 8px #900); }

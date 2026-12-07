@@ -6,8 +6,8 @@ members = ["crates/or-dsp", "plugin", "app", "xtask"]
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/natachaaaaa/opnragnarock"
-authors = ["OpenRagnarock contributors"]
+repository = "https://github.com/kotoba-audio/Uneri-"
+authors = ["Kotoba Audio"]
 
 [workspace.dependencies]
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", features = ["assert_process_allocs"] }

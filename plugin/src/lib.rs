@@ -1,4 +1,4 @@
-//! OpenRagnarock — plugin nih-plug (VST3 + CLAP).
+//! Kotoba Uneri — plugin nih-plug (VST3 + CLAP).
 //!
 //! Chaîne complète de `or_dsp` (17 effets), interface générique de l'hôte.
 //! L'application autonome est dans le crate `app` (choix des périphériques + GUI).
@@ -15,12 +15,12 @@ mod params;
 use params::OrParams;
 
 #[derive(Default)]
-pub struct OpenRagnarock {
+pub struct KotobaUneri {
     params: Arc<OrParams>,
     chain: Chain,
 }
 
-impl OpenRagnarock {
+impl KotobaUneri {
     /// Lit les paramètres de l'hôte et les applique à la chaîne (une fois par bloc).
     fn sync_params(&mut self) {
         let settings = self.params.to_settings();
@@ -28,9 +28,9 @@ impl OpenRagnarock {
     }
 }
 
-impl Plugin for OpenRagnarock {
-    const NAME: &'static str = "OpenRagnarock";
-    const VENDOR: &'static str = "OpenRagnarock contributors";
+impl Plugin for KotobaUneri {
+    const NAME: &'static str = "Kotoba Uneri";
+    const VENDOR: &'static str = "Kotoba Audio";
     const URL: &'static str = env!("CARGO_PKG_REPOSITORY");
     const EMAIL: &'static str = "";
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
@@ -101,8 +101,8 @@ impl Plugin for OpenRagnarock {
     }
 }
 
-impl ClapPlugin for OpenRagnarock {
-    const CLAP_ID: &'static str = "org.openragnarock.amp";
+impl ClapPlugin for KotobaUneri {
+    const CLAP_ID: &'static str = "io.github.kotoba-audio.uneri";
     const CLAP_DESCRIPTION: Option<&'static str> = Some("Open source bass amp simulator");
     const CLAP_MANUAL_URL: Option<&'static str> = Some(Self::URL);
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
@@ -110,11 +110,11 @@ impl ClapPlugin for OpenRagnarock {
         &[ClapFeature::AudioEffect, ClapFeature::Distortion, ClapFeature::Mono];
 }
 
-impl Vst3Plugin for OpenRagnarock {
+impl Vst3Plugin for KotobaUneri {
     // Exactement 16 octets ; ne jamais changer après une release.
-    const VST3_CLASS_ID: [u8; 16] = *b"OpenRagnarockAmp";
+    const VST3_CLASS_ID: [u8; 16] = *b"KotobaUneriAudio";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[Vst3SubCategory::Fx, Vst3SubCategory::Distortion];
 }
 
-nih_export_clap!(OpenRagnarock);
-nih_export_vst3!(OpenRagnarock);
+nih_export_clap!(KotobaUneri);
+nih_export_vst3!(KotobaUneri);

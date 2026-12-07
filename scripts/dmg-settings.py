@@ -11,4 +11,4 @@ default_view = "icon-view"
 show_toolbar = show_sidebar = show_status_bar = show_pathbar = show_tab_view = False
 icon_size = 112
 text_size = 13
-icon_locations = {"OpenRagnarock.app": (165, 235), "Applications": (495, 235)}
+icon_locations = {"Kotoba Uneri.app": (165, 235), "Applications": (495, 235)}

@@ -1,6 +1,6 @@
 //! Fichiers de l'interface web, embarqués dans l'exécutable.
 //!
-//! Développement : `OPENRAGNAROCK_UI_DIR=app/ui` les lit depuis le disque à la place,
+//! Développement : `KOTOBA_UNERI_UI_DIR=app/ui` les lit depuis le disque à la place,
 //! il suffit alors d'appuyer sur F5 dans la fenêtre pour voir ses modifications.
 
 use std::borrow::Cow;
@@ -12,6 +12,7 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("style.css", "text/css; charset=utf-8", include_bytes!("../ui/style.css")),
     ("skins.css", "text/css; charset=utf-8", include_bytes!("../ui/skins.css")),
     ("studio.css", "text/css; charset=utf-8", include_bytes!("../ui/studio.css")),
+    ("glass.css", "text/css; charset=utf-8", include_bytes!("../ui/glass.css")),
     ("app.js", "text/javascript; charset=utf-8", include_bytes!("../ui/app.js")),
     // Polices libres (SIL OFL, licences dans ui/fonts/) utilisées par le skin Inferno.
     ("fonts/cinzel.woff2", "font/woff2", include_bytes!("../ui/fonts/cinzel.woff2")),
@@ -39,7 +40,7 @@ pub fn serve(req: Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
         return Response::builder().status(404).body(Cow::Borrowed(&b"introuvable"[..])).unwrap();
     };
 
-    let body: Cow<'static, [u8]> = match std::env::var_os("OPENRAGNAROCK_UI_DIR") {
+    let body: Cow<'static, [u8]> = match std::env::var_os("KOTOBA_UNERI_UI_DIR") {
         Some(dir) => {
             std::fs::read(std::path::Path::new(&dir).join(name)).map(Cow::Owned).unwrap_or(Cow::Borrowed(embedded))
         }

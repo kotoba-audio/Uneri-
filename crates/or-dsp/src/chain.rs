@@ -1,4 +1,4 @@
-//! La chaîne complète d'OpenRagnarock, partagée par le plugin et l'application autonome.
+//! La chaîne complète de Kotoba Uneri, partagée par le plugin et l'application autonome.
 //!
 //! ```text
 //! gain d'entrée ─► [ effet 1 ] ─► [ effet 2 ] ─► … ─► [ effet N ] ─► gain de sortie

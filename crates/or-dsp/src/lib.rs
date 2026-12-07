@@ -1,6 +1,6 @@
 //! # or-dsp
 //!
-//! Les briques de traitement du signal d'OpenRagnarock.
+//! Les briques de traitement du signal de Kotoba Uneri.
 //!
 //! Règles du crate :
 //! - **aucune dépendance** à un framework de plugin : tout est testable avec `cargo test` ;

@@ -1,4 +1,4 @@
-# Contribuer à OpenRagnarock
+# Contribuer à Kotoba Uneri
 
 Merci de ton intérêt ! Toutes les contributions sont bienvenues : code, son, design, documentation ou traductions.
 
@@ -35,7 +35,7 @@ Chaque nouvel effet doit être **stable** : le test `every_effect_is_stable_at_d
   2. Ajoute une ligne à la macro `fx_kinds!` dans `fx/mod.rs`. Les identifiants des réglages ne doivent plus changer une fois publiés.
   3. Choisis sa famille dans `app/src/state.rs` (`category`) et sa couleur dans `app/ui/app.js` (`FX_COLORS`).
 - **Un style** : ajoute une entrée à `STYLES` dans `crates/or-dsp/src/styles.rs`.
-- **Un skin** : ajoute un bloc `[data-skin="nom"]` dans `app/ui/skins.css` et une entrée à `SKINS` dans `app/ui/app.js`. Puis régénère les captures avec `scripts/screenshots.ps1`.
+- **Un skin** : ajoute un bloc `[data-skin="nom"]` dans `app/ui/skins.css` et une entrée à `SKINS` dans `app/ui/app.js` (le thème par défaut, Glass, est dans `app/ui/glass.css`). Puis régénère les captures avec `scripts/screenshots.ps1`.
 
 ## Création originale
 

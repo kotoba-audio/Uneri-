@@ -380,7 +380,7 @@ mod tests {
     use super::*;
 
     /// Test matériel : démarre le moteur sur la première carte « USB » trouvée.
-    /// `cargo test -p openragnarock-app -- --ignored --nocapture`
+    /// `cargo test -p kotoba-uneri-app -- --ignored --nocapture`
     #[test]
     #[ignore = "nécessite une carte son"]
     fn starts_on_usb_interface() {

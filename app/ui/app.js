@@ -1,5 +1,5 @@
 ﻿// =============================================================================
-// OpenRagnarock — interface web.
+// Kotoba Uneri — interface web.
 //
 // Tout le contenu (effets, réglages, styles) vient du catalogue envoyé par Rust :
 // ajouter un effet côté Rust l'ajoute automatiquement ici.
@@ -29,7 +29,7 @@ function receive(msg) {
     S.audio = msg.audio;
     S.metronome = msg.metronome;
     S.instrument = msg.instrument || "bass";
-    applySkin(msg.skin || "fenrir", false);
+    applySkin(msg.skin || "glass", false);
     if (!built) build();
     syncAll();
   } else if (msg.type === "meters") {
@@ -322,7 +322,8 @@ function setEnabled(fx, enabled) {
 
 /** Les skins disponibles (le style de chacun est dans skins.css). */
 const SKINS = [
-  { id: "fenrir", name: "Fenrir", desc: "Cuir noir, cuivre et givre", swatch: "linear-gradient(135deg, #0b0d12 0 40%, #c7854f 40% 65%, #6fd8ff 65%)" },
+  { id: "glass", name: "Glass", desc: "Verre dépoli et houle", swatch: "linear-gradient(135deg, #0a1024 0 30%, #2f4f9e 30% 62%, #5eead4 62%)" },
+  { id: "yoru", name: "Yoru", desc: "Cuir noir, cuivre et givre", swatch: "linear-gradient(135deg, #0b0d12 0 40%, #c7854f 40% 65%, #6fd8ff 65%)" },
   { id: "cyber", name: "Cyberpunk", desc: "Néon, lignes de balayage, glitch", swatch: "linear-gradient(135deg, #06050c 0 35%, #ff2bd6 35% 65%, #00f0ff 65%)" },
   { id: "tweed", name: "Tweed 59", desc: "Ampli vintage, ivoire et ambre", swatch: "repeating-linear-gradient(45deg, #c8a46a 0 3px, #8a6a3a 3px 6px)" },
   { id: "inferno", name: "Inferno", desc: "Blackwork : encre, os et épines", swatch: "linear-gradient(135deg, #000 0 42%, #f0ebe3 42% 47%, #000 47% 72%, #8a8a8a 72% 75%, #000 75%)" },
@@ -433,7 +434,7 @@ function setupSkinShapes() {
 }
 
 function applySkin(id, persist) {
-  if (!SKINS.some((s) => s.id === id)) id = "fenrir";
+  if (!SKINS.some((s) => s.id === id)) id = "glass";
   document.documentElement.dataset.skin = id;
   for (const b of document.querySelectorAll(".skin-item")) b.classList.toggle("on", b.dataset.skin === id);
   if (persist) send({ type: "set_skin", id });
@@ -447,18 +448,10 @@ function buildSkins() {
     b.querySelector(".skin-swatch").style.background = s.swatch;
     b.addEventListener("click", () => {
       applySkin(s.id, true);
-      $("skin-pop").hidden = true;
     });
     list.appendChild(b);
   }
   applySkin(document.documentElement.dataset.skin, false);
-  $("open-skins").addEventListener("click", (e) => {
-    e.stopPropagation();
-    $("skin-pop").hidden = !$("skin-pop").hidden;
-  });
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".skin-menu")) $("skin-pop").hidden = true;
-  });
 }
 
 // ------------------------------------------------------------------ en-tête
@@ -472,7 +465,7 @@ function buildTopbar() {
   $("next-style").addEventListener("click", () => drum.step(1, true));
   $("preset-mod").addEventListener("click", () => S.style && selectStyle(S.style));
   $("power").addEventListener("click", togglePower);
-  $("open-settings").addEventListener("click", () => ($("settings").hidden = false));
+  $("open-settings").addEventListener("click", () => openOptions("audio"));
 }
 
 function togglePower() {
@@ -795,10 +788,10 @@ function buildFaders() {
 
 // ------------------------------------------------------------ tête d'ampli
 
-/** Les deux têtes d'ampli : Fenrir (basse) et Skoll (guitare). */
+/** Les deux têtes d'ampli : Shinkai (basse) et Arashi (guitare). */
 const AMPS = {
-  bass: { fx: "amp", name: "FENRIR", sub: "BASS AMPLIFIER · MK I", cabs: [0, 1, 2] },
-  guitar: { fx: "gamp", name: "SKOLL", sub: "GUITAR AMPLIFIER · MK I", cabs: [3, 4, 5] },
+  bass: { fx: "amp", name: "SHINKAI", sub: "BASS AMPLIFIER · MK I", cabs: [0, 1, 2] },
+  guitar: { fx: "gamp", name: "ARASHI", sub: "GUITAR AMPLIFIER · MK I", cabs: [3, 4, 5] },
 };
 const currentAmp = () => AMPS[S.instrument] || AMPS.bass;
 /** Effets affichés sur la tête d'ampli plutôt que sur le pedalboard. */
@@ -815,7 +808,7 @@ function buildAmp() {
         </div>
         <div class="jewel" id="amp-jewel"></div>
         <div class="amp-logo">
-          <div class="amp-name" id="amp-name">FENRIR</div>
+          <div class="amp-name" id="amp-name">SHINKAI</div>
           <div class="amp-sub" id="amp-sub">BASS AMPLIFIER · MK I</div>
         </div>
         <div class="amp-logo-bm" id="amp-logo-bm"></div>
@@ -829,7 +822,7 @@ function buildAmp() {
         <div class="seg" id="cab-model"></div>
         <div class="amp-caption">CAB SIM</div>
         <div class="toggle-wrap">
-          <div class="amp-rune" id="amp-rune" title="Simulation de baffle : marche / arrêt">ᚠ</div>
+          <div class="amp-rune" id="amp-rune" title="Simulation de baffle : marche / arrêt"><i class="kotoba-mark"></i></div>
         </div>
       </div>
     </div>`;
@@ -845,7 +838,7 @@ function buildAmp() {
   for (const id of ["amp", "gamp"]) {
     const wrap = $(`amp-knobs-${id}`);
     for (const p of fxDef(id).params) {
-      if (p.choices.length) continue; // le canal de Skoll est un sélecteur
+      if (p.choices.length) continue; // le canal de Arashi est un sélecteur
       const k = knob({
         spec: p, value: fxState(id).params[p.id], color: "#ff7a3d", cls: "amp-knob",
         onChange: (v) => setParam(id, p.id, v),
@@ -992,7 +985,16 @@ function syncTabs() {
 const RATES = [44100, 48000, 96000];
 const BUFFERS = [null, 64, 128, 256, 512, 1024];
 
+/** Ouvre la fenêtre Options sur l'onglet « audio » ou « look ». */
+function openOptions(tab) {
+  $("tab-audio").hidden = tab !== "audio";
+  $("tab-look").hidden = tab !== "look";
+  ui.optionTabs.set(tab);
+  $("settings").hidden = false;
+}
+
 function buildSettings() {
+  ui.optionTabs = seg($("option-tabs"), [["audio", "Audio"], ["look", "Apparence"]], openOptions);
   $("close-settings").addEventListener("click", () => ($("settings").hidden = true));
   $("settings").addEventListener("click", (e) => {
     if (e.target === $("settings")) $("settings").hidden = true;
@@ -1000,7 +1002,6 @@ function buildSettings() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       $("settings").hidden = true;
-      $("skin-pop").hidden = true;
     }
   });
   const push = () =>
@@ -1436,8 +1437,9 @@ function boot() {
     if (params.has("style")) selectStyle(params.get("style"));
     mock.run();
     if (params.has("viz")) showViz();
+    if (params.has("options")) openOptions(params.get("options"));
   };
-  s.onerror = () => console.warn("dev-mock.js absent : lance `openragnarock --dump-ui-mock app/ui/dev-mock.js`");
+  s.onerror = () => console.warn("dev-mock.js absent : lance `kotoba-uneri --dump-ui-mock app/ui/dev-mock.js`");
   document.head.appendChild(s);
 }
 

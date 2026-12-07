@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenRagnarock</title>
+  <title>Kotoba Uneri</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="skins.css">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="glass.css">
 </head>
 <body>
   <!-- Filtres SVG utilisables par les skins (ex. filter: url(#f-rough)). -->
@@ -25,8 +26,8 @@
     <!-- ============================================================ barre du haut -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-rune">ᚠ</span>
-        <span class="brand-word">OPEN<b>RAGNAROCK</b></span>
+        <i class="kotoba-mark brand-mark" role="img" aria-label="コトバ"></i>
+        <span class="brand-word">Kotoba <b>Uneri</b></span>
         <div class="seg instrument-switch" id="instrument" title="Instrument joué"></div>
       </div>
 
@@ -53,16 +54,7 @@
         <button class="power" id="power" title="Démarrer / arrêter le son">
           <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
         </button>
-        <div class="skin-menu">
-          <button class="icon-btn" id="open-skins" title="Skins">
-            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>
-          </button>
-          <div class="skin-pop" id="skin-pop" hidden>
-            <div class="skin-pop-title">SKINS</div>
-            <div id="skin-list"></div>
-          </div>
-        </div>
-        <button class="icon-btn" id="open-settings" title="Réglages audio">
+        <button class="icon-btn" id="open-settings" title="Options">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
         </button>
       </div>
@@ -161,15 +153,17 @@
   <!-- Calque plein écran des skins (fissures, vignettage, pulsation). -->
   <div class="skin-overlay" aria-hidden="true"></div>
 
-  <!-- ============================================================ réglages audio -->
+  <!-- ============================================================ options -->
   <div class="modal" id="settings" hidden>
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Réglages audio</h2>
+        <h2>Options</h2>
         <button class="icon-btn" id="close-settings" title="Fermer">
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+      <div class="seg modal-tabs" id="option-tabs"></div>
+      <div id="tab-audio">
       <label class="field"><span>Entrée</span><select id="in-device"></select></label>
       <label class="field"><span>Canal de la basse</span><div class="seg" id="in-channel"></div></label>
       <label class="field"><span>Sortie</span><select id="out-device"></select></label>
@@ -181,6 +175,11 @@
         <button class="pill-btn primary" id="modal-power">Démarrer</button>
       </div>
       <p class="hint">Branche ta basse sur l'entrée 1 et écoute au casque pour éviter le larsen.</p>
+      </div>
+      <div id="tab-look" hidden>
+        <div class="skin-grid" id="skin-list"></div>
+        <p class="about">Kotoba Uneri うねり · par Kotoba Audio · GPL-3.0</p>
+      </div>
     </div>
   </div>
 

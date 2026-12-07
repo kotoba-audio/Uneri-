@@ -3,35 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nouveautés — OpenRagnarock</title>
-<meta name="description" content="Ce qui change dans chaque version d'OpenRagnarock.">
+<title>Nouveautés — Kotoba Uneri</title>
+<meta name="description" content="Ce qui change dans chaque version de Kotoba Uneri.">
 <link rel="icon" href="site/icon.png">
 <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="plate small" href="./">OpenRagnarock</a>
+  <a class="plate small" href="./">Kotoba Uneri</a>
   <nav>
     <a href="./#son">Le son</a>
     <a href="effets.html">Les effets</a>
     <a href="./#skins">Les skins</a>
     <a href="./#telecharger">Télécharger</a>
     <a href="changelog.html" aria-current="page">Nouveautés</a>
-    <a href="https://github.com/natachaaaaa/opnragnarock">GitHub</a>
+    <a href="https://github.com/kotoba-audio/Uneri-">GitHub</a>
   </nav>
 </header>
 
 <main>
   <section class="hero">
     <h1 class="plate">Nouveautés</h1>
-    <div id="log" aria-live="polite"><p class="panel">Chargement… <a href="https://github.com/natachaaaaa/opnragnarock/releases">Voir les versions sur GitHub</a></p></div>
+    <div id="log" aria-live="polite"><p class="panel">Chargement… <a href="https://github.com/kotoba-audio/Uneri-/releases">Voir les versions sur GitHub</a></p></div>
   </section>
 </main>
 
-<footer>Logiciel libre, licence GPL-3.0. <a href="https://github.com/natachaaaaa/opnragnarock">Code source sur GitHub</a></footer>
+<footer>Logiciel libre, licence GPL-3.0. <a href="https://github.com/kotoba-audio/Uneri-">Code source sur GitHub</a></footer>
 
 <script>
-const API = "https://api.github.com/repos/natachaaaaa/opnragnarock/";
+const API = "https://api.github.com/repos/kotoba-audio/Uneri-/";
 const get = (path) => fetch(API + path).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
 
 // Toujours du texte brut (textContent) : les messages de commit viennent aussi des contributeurs.

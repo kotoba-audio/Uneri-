@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 $svg = (Resolve-Path "$here\icon.svg").Path
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "openragnarock-icon"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "kotoba-uneri-icon"
 New-Item -ItemType Directory -Force $tmp | Out-Null
 
 # 1. Rendu PNG transparent en 256 px via Edge headless.

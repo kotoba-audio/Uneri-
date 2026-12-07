@@ -1,0 +1,105 @@
+/* =============================================================================
+   GLASS, le thème par défaut : verre dépoli sur une houle bleu nuit (« uneri »).
+   Habille la base de style.css : on retire cuir, métal, vis et grain.
+   Les flous ne portent que sur les grands panneaux, jamais sur ce qui s'anime.
+   ========================================================================== */
+
+[data-skin="glass"] {
+  --bg: #080d1f;
+  --ink: #06121a;
+  --text: #f2f6ff;
+  --dim: #aab6d6;
+  --faint: #66739a;
+  --frost: #5eead4;
+  --frost-2: #bdfff2;
+  --ember: #5eead4;
+  --copper-hi: #e4ecff;
+  --copper: #8fa3d9;
+  --copper-lo: #44548a;
+  --pane: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
+  --pane-in: rgba(255, 255, 255, 0.055);
+  --edge: inset 0 0 0 1px rgba(255, 255, 255, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --lift: 0 16px 40px rgba(2, 6, 23, 0.4);
+  --frosted: blur(26px) saturate(150%);
+}
+
+[data-skin="glass"] body::before {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1360 880' preserveAspectRatio='none'><path fill='%232743a8' fill-opacity='.55' d='M0 330C230 190 420 470 700 360S1130 120 1360 250V880H0Z'/><path fill='%230f8f9c' fill-opacity='.45' d='M0 560C260 440 470 700 760 590S1180 400 1360 520V880H0Z'/><path fill='%235b3fb0' fill-opacity='.40' d='M0 760C300 640 520 860 860 760S1200 660 1360 740V880H0Z'/></svg>") center / 100% 100% no-repeat,
+    radial-gradient(700px 420px at 82% 8%, rgba(94, 234, 212, 0.28), transparent 65%),
+    radial-gradient(800px 500px at 8% 18%, rgba(99, 102, 241, 0.35), transparent 65%);
+}
+
+/* --- Panneaux ------------------------------------------------------------- */
+[data-skin="glass"] :is(.topbar, .glass, .fader, .amp, .pedals-scroll, .modal-card) {
+  background: var(--pane);
+  box-shadow: var(--edge), var(--lift);
+  -webkit-backdrop-filter: var(--frosted);
+  backdrop-filter: var(--frosted);
+}
+[data-skin="glass"] .topbar { border-bottom: 0; }
+[data-skin="glass"] .glass::after { display: none; }
+[data-skin="glass"] .widget { background: var(--pane-in); box-shadow: var(--edge); }
+
+/* La fenêtre Options floute elle-même : pas de second flou sur son voile. */
+[data-skin="glass"] .modal { background: rgba(4, 8, 22, 0.45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin="glass"] .modal-card { background: linear-gradient(135deg, rgba(48, 62, 108, 0.72), rgba(16, 24, 52, 0.72)); }
+
+/* --- Boutons et sélecteurs ------------------------------------------------ */
+[data-skin="glass"] :is(.preset-display, .icon-btn, .round-btn, .pill-btn, .power, .status, .seg, .tabs button, select) {
+  background: var(--pane-in);
+  box-shadow: var(--edge);
+}
+[data-skin="glass"] :is(.icon-btn, .round-btn, .pill-btn, .tabs button):hover { background: rgba(255, 255, 255, 0.12); }
+[data-skin="glass"] :is(.pill-btn.active, .pill-btn.primary, .seg button.on, .tabs button.on) {
+  color: var(--ink);
+  background: var(--frost);
+  box-shadow: 0 0 16px rgba(94, 234, 212, 0.4);
+}
+[data-skin="glass"] .pill-btn.danger { background: var(--err); }
+[data-skin="glass"] .power.on { color: var(--frost); box-shadow: var(--edge), 0 0 22px rgba(94, 234, 212, 0.55); }
+[data-skin="glass"] select option { background: #18224a; }
+[data-skin="glass"] :is(.mini-meter i, .fader-slot, .fader-leds i, .metro-beats i:not(.on)) { background: rgba(2, 6, 23, 0.45); }
+[data-skin="glass"] .fader-leds i.on { background: var(--ok); }
+[data-skin="glass"] .fader-leds i.on.w { background: var(--warn); }
+[data-skin="glass"] .fader-leds i.on.r { background: var(--err); }
+[data-skin="glass"] .fader-thumb { background: rgba(255, 255, 255, 0.78); }
+[data-skin="glass"] .chain-node { background: var(--pane-in); }
+
+/* --- Potards ---------------------------------------------------------------- */
+[data-skin="glass"] .knob .knob-ring .track { stroke: rgba(255, 255, 255, 0.14); }
+[data-skin="glass"] .knob .knob-cap {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+  box-shadow: var(--edge), 0 6px 14px rgba(2, 6, 23, 0.35);
+}
+[data-skin="glass"] .knob.amp-knob .knob-cap::before,
+[data-skin="glass"] .knob.amp-knob .knob-dial::before { display: none; }
+[data-skin="glass"] .knob.amp-knob .knob-cap::after { background: #fff; box-shadow: 0 0 6px var(--frost); }
+[data-skin="glass"] .knob.amp-knob .knob-name { color: var(--dim); }
+
+/* --- Tête d'ampli ----------------------------------------------------------- */
+[data-skin="glass"] .amp::before { display: none; }
+[data-skin="glass"] .amp-plate { background: none; box-shadow: none; }
+[data-skin="glass"] .amp-name { background: none; color: var(--text); filter: none; font-weight: 600; }
+[data-skin="glass"] :is(.amp-sub, .amp-caption, .toggle-labels) { color: var(--dim); }
+[data-skin="glass"] .amp-rune { color: var(--text); text-shadow: none; background: var(--pane-in); box-shadow: var(--edge), 0 0 24px rgba(94, 234, 212, 0.35); }
+[data-skin="glass"] .amp.off .amp-rune { color: var(--faint); box-shadow: var(--edge); }
+[data-skin="glass"] .toggle { background: var(--pane-in); box-shadow: var(--edge); }
+[data-skin="glass"] .toggle::before { background: #fff; }
+[data-skin="glass"] .jewel,
+[data-skin="glass"] .jewel.on { background: var(--frost); box-shadow: var(--edge); }
+[data-skin="glass"] .jewel.on { box-shadow: 0 0 18px var(--frost); }
+
+/* --- Pédales ---------------------------------------------------------------- */
+[data-skin="glass"] .pedals::before,
+[data-skin="glass"] .pedal .screw { display: none; }
+[data-skin="glass"] .pedal {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 34%, rgba(255, 255, 255, 0.08)), color-mix(in srgb, var(--c) 10%, transparent) 75%);
+  box-shadow: var(--edge), 0 10px 24px rgba(2, 6, 23, 0.35);
+}
+[data-skin="glass"] .pedal:not(.on) { filter: saturate(0.35) brightness(0.8); }
+[data-skin="glass"] .pedal:not(.on):hover { filter: saturate(0.7) brightness(0.95); }
+[data-skin="glass"] .pedal-name { text-shadow: none; }
+[data-skin="glass"] .footswitch { background: linear-gradient(145deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08)); box-shadow: var(--edge), 0 4px 10px rgba(2, 6, 23, 0.4); }
+[data-skin="glass"] .pedal.on .footswitch { box-shadow: var(--edge), 0 0 14px color-mix(in srgb, var(--c) 70%, transparent); }
+[data-skin="glass"] .knob.amp-knob { --c: var(--frost) !important; }

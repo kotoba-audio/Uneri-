@@ -1,4 +1,4 @@
-# OpenRagnarock — Document de conception
+# Kotoba Uneri — Document de conception
 
 > Simulateur d'ampli **basse** (puis guitare) open source, écrit en Rust.
 > Plugin VST3 / CLAP et application autonome.
@@ -12,17 +12,17 @@ Tous les noms, visuels, presets et IR sont originaux.
 
 **Interface** : une interface web (HTML/CSS/JS) affichée par une WebView native (wry, qui utilise WebView2 sous Windows), sur le principe « choisis ton style, l'appli s'occupe de tout ».
 
-Le thème s'appelle « Fenrir » : cuir noir, cuivre patiné, verre fumé et lueur de givre, avec la rune ᚠ. L'écran s'organise de haut en bas :
-- **Barre du haut** : navigation entre les styles, vu-mètres, bouton marche/arrêt du son, réglages audio.
+Le thème par défaut est « Glass » (verre dépoli sur une houle bleu nuit) ; les autres se choisissent dans les Options. L'écran s'organise de haut en bas :
+- **Barre du haut** : navigation entre les styles, vu-mètres, bouton marche/arrêt du son, Options (audio et apparence).
 - **Console vitrée** :
   - accordeur YIN ;
   - métronome avec tap tempo ;
   - **roue 3D en tambour** des 12 styles (Clean, Funk Slap, Motown, Rock, Punk, Metal, Djent, Reggae/Dub, Synth Bass, Fuzz Doom, Jazz, Ambient) ;
   - chaîne du signal ;
   - faders d'entrée et de sortie à LED.
-- **Tête d'ampli Fenrir** : façade en bronze brossé, potards acier, interrupteur à levier, sélecteur de baffle.
+- **Tête d'ampli Shinkai** : façade en bronze brossé, potards acier, interrupteur à levier, sélecteur de baffle.
 - **Pedalboard** : pédales en relief (LED, potards, footswitch), filtrables par famille.
-- **Skins** (`app/ui/skins.css`) : Fenrir (par défaut), Cyberpunk, Tweed 59, Inferno, **Insanity**, **Studio** (photoréaliste, disposition propre : `app/ui/studio.css`, images rendues par `scripts/studio-render.sh`). Pour en ajouter un : un bloc `[data-skin="…"]` dans le CSS et une entrée dans `SKINS` (app.js).
+- **Skins** (`app/ui/skins.css`) : Shinkai (par défaut), Cyberpunk, Tweed 59, Inferno, **Insanity**, **Studio** (photoréaliste, disposition propre : `app/ui/studio.css`, images rendues par `scripts/studio-render.sh`). Pour en ajouter un : un bloc `[data-skin="…"]` dans le CSS et une entrée dans `SKINS` (app.js).
   - Points d'accroche disponibles pour les skins :
     - filtres SVG `#f-rough` et `#f-shred` ;
     - calque plein écran `.skin-overlay` ;
@@ -40,7 +40,7 @@ Le thème s'appelle « Fenrir » : cuir noir, cuivre patiné, verre fumé et lue
 
 | Élément | Contenu |
 |---|---|
-| Ampli | **Fenrir** : ampli basse, préampli à saturation douce, égaliseur 3 bandes, voie claire mélangée à la voie saturée (blend clean/drive) |
+| Ampli | **Shinkai** : ampli basse, préampli à saturation douce, égaliseur 3 bandes, voie claire mélangée à la voie saturée (blend clean/drive) |
 | Effets | Noise gate, compresseur, overdrive, delay, reverb |
 | Baffle | Chargeur d'IR `.wav` (convolution), plus un pack d'IR libres fourni |
 | Outils | Accordeur, gestion des presets |
@@ -57,7 +57,7 @@ Le thème s'appelle « Fenrir » : cuir noir, cuivre patiné, verre fumé et lue
 ## 3. Architecture
 
 ```
-OpenRagnarock/
+Kotoba Uneri/
 ├── crates/
 │   ├── or-dsp/       # DSP pur, sans dépendance au plugin ; testable et réutilisable
 │   └── or-preset/    # (v0.2) format de presets sérialisé (serde + RON)
@@ -83,7 +83,7 @@ OpenRagnarock/
 
 ```
 Entrée ─► Gain d'entrée ─► Noise gate ─► Compresseur ─► Overdrive
-       ─► Fenrir (préampli ×N oversampling + égaliseur) ─► IR de baffle
+       ─► Shinkai (préampli ×N oversampling + égaliseur) ─► IR de baffle
        ─► Delay ─► Reverb ─► Volume de sortie ─► Sortie
 ```
 
@@ -93,7 +93,7 @@ En v0.2, la chaîne devient une liste ordonnée de modules réordonnables (gliss
 
 On combine deux approches :
 
-- **DSP « boîte grise »** pour nos amplis. Le modèle Fenrir enchaîne :
+- **DSP « boîte grise »** pour nos amplis. Le modèle Shinkai enchaîne :
   1. un filtre passe-haut (coupure des infrabasses) ;
   2. un filtre de pré-accentuation (pre-emphasis) ;
   3. un waveshaper asymétrique (`tanh` plus un biais), qui simule une lampe ;
@@ -137,7 +137,7 @@ Ordre de la chaîne (fixe pour l'instant) :
 | 6 | Detune (doubleur) | écart en cents, mix |
 | 7 | Drive | type Crunch/Overdrive/Fuzz, gain, tonalité, niveau, blend |
 | 7 bis | Thrash (métal haut gain, 2 étages) | gain, tight, médiums, présence, niveau, blend |
-| 8 | Fenrir (ampli basse) | drive, blend, basses, médiums, aigus, volume |
+| 8 | Shinkai (ampli basse) | drive, blend, basses, médiums, aigus, volume |
 | 9 | Baffle (filtres, en attendant les IR) | modèle 4x10/8x10/1x15, brillance, mix |
 | 10 | EQ 5 bandes | 80 Hz, 250 Hz, 800 Hz, 2,5 kHz, 6 kHz |
 | 11 | Bitcrusher | bits, réduction, mix |
@@ -155,7 +155,7 @@ Ordre de la chaîne (fixe pour l'instant) :
 | Swell (montée de volume) | seuil, durée de montée |
 | Boost (préampli propre) | gain, aigus, graves |
 | Wah (pédale ou LFO) | mode, position, vitesse, résonance, mix |
-| **Skoll** (ampli guitare 3 canaux) | canal Clean/Crunch/Lead, gain, graves, médiums, aigus, présence, master |
+| **Arashi** (ampli guitare 3 canaux) | canal Clean/Crunch/Lead, gain, graves, médiums, aigus, présence, master |
 | Baffle | + modèles guitare 4x12, 2x12, 1x12 |
 | Ring Mod | fréquence, mix |
 | Vibrato | vitesse, profondeur, mix |
@@ -163,7 +163,7 @@ Ordre de la chaîne (fixe pour l'instant) :
 
 **Instruments** : chaque style appartient à la basse ou à la guitare (`styles::Instrument`).
 - Basculer d'instrument charge le premier style de l'autre instrument.
-- L'interface affiche alors l'ampli correspondant (Fenrir ou Skoll), les baffles adaptés et les styles de l'instrument.
+- L'interface affiche alors l'ampli correspondant (Shinkai ou Arashi), les baffles adaptés et les styles de l'instrument.
 - Les deux amplis existent toujours dans la chaîne : les styles n'activent que celui de leur instrument (vérifié par un test).
 - Chaque effet a au plus 8 réglages (`MAX_PARAMS`).
 
@@ -179,7 +179,7 @@ L'interface et les paramètres du plugin sont alors générés automatiquement.
 
 | Version | Contenu |
 |---|---|
-| **v0.0** (squelette) | Workspace qui compile ; plugin VST3/CLAP et standalone ; gain d'entrée, gate, Fenrir, volume ; UI générique de l'hôte |
+| **v0.0** (squelette) | Workspace qui compile ; plugin VST3/CLAP et standalone ; gain d'entrée, gate, Shinkai, volume ; UI générique de l'hôte |
 | **v0.1** | Compresseur, overdrive, delay, reverb ; chargeur d'IR et pack d'IR libres ; accordeur ; première UI vizia au style « code » |
 | **v0.2** | Presets (RON, banque utilisateur) ; chaîne réordonnable ; MIDI Learn et Program Change |
 | **v0.3** | Chargement NAM ; métronome ; builds macOS et Linux ; intégration continue sur GitHub Actions avec les 3 OS |

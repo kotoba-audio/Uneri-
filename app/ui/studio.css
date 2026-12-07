@@ -46,7 +46,6 @@
 
 /* --- Barre du haut : posée sur le gainage ----------------------------------- */
 [data-skin="studio"] .topbar { z-index: 5; height: 62px; background: linear-gradient(180deg, rgba(0, 12, 8, 0.72), rgba(0, 12, 8, 0.2) 85%, transparent); border: 0; box-shadow: none; }
-[data-skin="studio"] .brand-rune { background: none; box-shadow: none; text-shadow: none; color: var(--text); font-size: 26px; }
 [data-skin="studio"] .brand-word { letter-spacing: 0.16em; }
 [data-skin="studio"] .preset-display { background: none; box-shadow: none; }
 [data-skin="studio"] :is(.preset-kicker, .mini-meters) { display: none; }
@@ -183,5 +182,5 @@
 [data-skin="studio"] .footswitch { width: 46px; height: 46px; margin-top: 2px; background: url(studio/foot.webp) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.7)); }
 [data-skin="studio"] .footswitch:active { box-shadow: none; filter: drop-shadow(0 1px 1px #000) brightness(0.85); }
 
-[data-skin="studio"] :is(.modal-card, .skin-pop) { background: linear-gradient(180deg, #2a2522, #171310); box-shadow: 0 0 0 1px rgba(255, 200, 140, 0.2), 0 30px 80px #000; }
+[data-skin="studio"] .modal-card { background: linear-gradient(180deg, #2a2522, #171310); box-shadow: 0 0 0 1px rgba(255, 200, 140, 0.2), 0 30px 80px #000; }
 [data-skin="studio"] .hint { font-size: 12px; color: var(--dim); }

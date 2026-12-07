@@ -24,5 +24,5 @@ im = ImageChops.screen(im, glow.filter(ImageFilter.GaussianBlur(32)))
 font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold Italic.ttf", 76)
 d = ImageDraw.Draw(im)
 for dy, c in ((2, (255, 255, 255)), (0, (28, 26, 22))):
-    d.text((150, 152 + dy), "OpenRagnarock", font=font, fill=c, anchor="lm")
+    d.text((150, 152 + dy), "Kotoba Uneri", font=font, fill=c, anchor="lm")
 im.save("assets/dmg-background@2x.jpg", quality=92)

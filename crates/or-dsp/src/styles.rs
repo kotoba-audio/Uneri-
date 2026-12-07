@@ -52,7 +52,7 @@ impl Style {
     }
 }
 
-/// Base commune basse : gate léger, ampli Fenrir et baffle actifs.
+/// Base commune basse : gate léger, ampli Shinkai et baffle actifs.
 fn base() -> ChainSettings {
     let mut s = ChainSettings::all_off();
     s.enable(Gate, &[("threshold", -65.0)]);
@@ -61,7 +61,7 @@ fn base() -> ChainSettings {
     s
 }
 
-/// Base commune guitare : gate, ampli Skoll et baffle 4x12.
+/// Base commune guitare : gate, ampli Arashi et baffle 4x12.
 fn base_guitar() -> ChainSettings {
     let mut s = ChainSettings::all_off();
     s.enable(Gate, &[("threshold", -62.0)]);

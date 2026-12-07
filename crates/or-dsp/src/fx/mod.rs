@@ -1,4 +1,4 @@
-//! Le catalogue d'effets d'OpenRagnarock.
+//! Le catalogue d'effets de Kotoba Uneri.
 //!
 //! Chaque effet :
 //! - implémente [`Effect`] ;
@@ -25,7 +25,7 @@ mod wah;
 pub use drive::Drive;
 pub use dynamics::Compressor;
 pub use filters::{Cabinet, EnvFilter, GraphicEq};
-pub use guitar_amp::Skoll;
+pub use guitar_amp::Arashi;
 pub use lofi::Bitcrusher;
 pub use modulation::{Chorus, Flanger, Phaser, Tremolo};
 pub use motion::{RingMod, Rotary, Vibrato};
@@ -35,7 +35,7 @@ pub use time::{Delay, Reverb};
 pub use volume::{Boost, Swell};
 pub use wah::Wah;
 
-use crate::amp::{Fenrir, FenrirSettings};
+use crate::amp::{Shinkai, ShinkaiSettings};
 use crate::gate::NoiseGate;
 use crate::oversampling::Factor;
 use crate::Processor;
@@ -232,7 +232,7 @@ fx_kinds! {
         knob("level", "Niveau", -24.0, 6.0, -6.0, "dB"),
         amount("blend", "Blend", 0.45),
     ];
-    Amp => "amp", "Fenrir (ampli)", "Ampli basse : préampli, blend clair/saturé, EQ", Fenrir, [
+    Amp => "amp", "Shinkai (ampli)", "Ampli basse : préampli, blend clair/saturé, EQ", Shinkai, [
         knob("drive", "Drive", 0.0, 10.0, 4.0, ""),
         amount("blend", "Blend", 0.5),
         knob("bass", "Basses", -12.0, 12.0, 0.0, "dB"),
@@ -240,7 +240,7 @@ fx_kinds! {
         knob("treble", "Aigus", -12.0, 12.0, 0.0, "dB"),
         knob("volume", "Volume", -24.0, 12.0, 0.0, "dB"),
     ];
-    GuitarAmp => "gamp", "Skoll (ampli guitare)", "Ampli guitare 3 canaux : clean, crunch, lead", Skoll, [
+    GuitarAmp => "gamp", "Arashi (ampli guitare)", "Ampli guitare 3 canaux : clean, crunch, lead", Arashi, [
         choice("channel", "Canal", &["Clean", "Crunch", "Lead"], 1.0),
         knob("gain", "Gain", 0.0, 10.0, 5.0, ""),
         knob("bass", "Graves", -12.0, 12.0, 0.0, "dB"),
@@ -360,7 +360,7 @@ impl Effect for NoiseGate {
     }
 }
 
-impl Effect for Fenrir {
+impl Effect for Shinkai {
     fn prepare(&mut self, sample_rate: f32) {
         Processor::prepare(self, sample_rate);
     }
@@ -368,7 +368,7 @@ impl Effect for Fenrir {
         Processor::reset(self);
     }
     fn set_params(&mut self, p: &[f32]) {
-        self.set_settings(FenrirSettings {
+        self.set_settings(ShinkaiSettings {
             drive: p[0],
             blend: p[1],
             bass_db: p[2],
@@ -378,7 +378,7 @@ impl Effect for Fenrir {
         });
     }
     fn set_oversampling(&mut self, factor: Factor) {
-        Fenrir::set_oversampling(self, factor);
+        Shinkai::set_oversampling(self, factor);
     }
     fn process_sample(&mut self, x: f32) -> f32 {
         Processor::process_sample(self, x)

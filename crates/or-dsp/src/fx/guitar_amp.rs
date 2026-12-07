@@ -1,4 +1,4 @@
-//! **Skoll** — ampli guitare à trois canaux (Clean, Crunch, Lead).
+//! **Arashi** — ampli guitare à trois canaux (Clean, Crunch, Lead).
 //!
 //! Chaîne interne :
 //! ```text
@@ -18,7 +18,7 @@ use crate::filter::{Biquad, FilterKind};
 use crate::oversampling::{Factor, Oversampler};
 
 #[derive(Debug, Clone)]
-pub struct Skoll {
+pub struct Arashi {
     sample_rate: f32,
     factor: Factor,
     os: Oversampler,
@@ -38,7 +38,7 @@ pub struct Skoll {
     master: f32,
 }
 
-impl Default for Skoll {
+impl Default for Arashi {
     fn default() -> Self {
         Self {
             sample_rate: 48_000.0,
@@ -64,7 +64,7 @@ impl Default for Skoll {
 
 const LEAD_BIAS: f32 = 0.22;
 
-impl Skoll {
+impl Arashi {
     fn update(&mut self) {
         let fs = self.sample_rate;
         let os_rate = fs * self.factor as usize as f32;
@@ -89,7 +89,7 @@ impl Skoll {
     }
 }
 
-impl Effect for Skoll {
+impl Effect for Arashi {
     fn prepare(&mut self, sample_rate: f32) {
         self.sample_rate = sample_rate;
         self.os.prepare(sample_rate, self.factor);
