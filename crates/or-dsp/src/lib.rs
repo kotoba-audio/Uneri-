@@ -16,10 +16,12 @@
 //!   « se replient » en fréquences parasites inharmoniques. D'où l'oversampling.
 
 pub mod amp;
+pub mod artists;
 pub mod chain;
 pub mod filter;
 pub mod fx;
 pub mod gate;
+pub mod limiter;
 pub mod oversampling;
 pub mod spectrum;
 pub mod styles;

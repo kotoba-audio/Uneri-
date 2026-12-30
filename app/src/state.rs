@@ -2,12 +2,16 @@
 
 use std::path::PathBuf;
 
+use or_dsp::artists::ARTISTS;
 use or_dsp::chain::ChainSettings;
 use or_dsp::fx::FxKind;
 use or_dsp::oversampling::Factor;
 use or_dsp::styles::STYLES;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
+
+/// Auteur, licence et page d'origine de chaque photo d'artiste (images : app/ui/artists/).
+const PHOTO_CREDITS: &str = include_str!("../ui/artists/credits.json");
 
 /// Famille d'un effet (onglets du pedalboard).
 pub fn category(kind: FxKind) -> &'static str {
@@ -54,7 +58,18 @@ pub fn catalog() -> Value {
             })
         })
         .collect();
-    json!({ "fx": fx, "styles": styles })
+    let photos: Value = serde_json::from_str(PHOTO_CREDITS).expect("credits.json valide");
+    let artists: Vec<Value> = ARTISTS
+        .iter()
+        .map(|a| {
+            json!({
+                "id": a.id, "instrument": a.instrument.id(), "name": a.name, "genre": a.genre,
+                "description": a.sound, "recipe": a.recipe, "source": a.source,
+                "photo": photos.get(a.id), "settings": settings_to_json(&a.settings()),
+            })
+        })
+        .collect();
+    json!({ "fx": fx, "styles": styles, "artists": artists })
 }
 
 pub fn settings_to_json(s: &ChainSettings) -> Value {
@@ -145,7 +160,7 @@ impl Default for Persisted {
             settings: None,
             metro_bpm: 100.0,
             metro_volume: 0.4,
-            skin: "glass".into(),
+            skin: "rack".into(),
             instrument: "bass".into(),
         }
     }
@@ -208,7 +223,7 @@ mod tests {
 
     #[test]
     fn defaults_are_branded() {
-        assert_eq!(Persisted::default().skin, "glass");
+        assert_eq!(Persisted::default().skin, "rack");
     }
 
     #[test]

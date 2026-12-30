@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/skin-glass.png" alt="Kotoba Uneri : accordeur, roue des styles, ampli Shinkai et pedalboard" width="100%">
+  <img src="docs/images/skin-rack.png" alt="Kotoba Uneri : accordeur, métronome, roue des styles et ampli Arashi" width="100%">
 </p>
 
 Branche ton instrument sur ta carte son et joue, ou charge le plugin dans ton logiciel de MAO. Le son est écrit en **Rust**, l'interface est une page web affichée par une WebView native.
@@ -69,6 +69,8 @@ Le plugin utilise l'interface générique de ton logiciel de MAO.
 - **Arashi** (嵐), l'ampli guitare : canaux Clean, Crunch et Lead, graves, médiums, aigus, présence, baffles 4x12, 2x12 et 1x12.
 - **22 effets** et une simulation de baffle.
 - **25 styles prêts à jouer** : tu choisis, toute la chaîne se règle, tu retouches ensuite.
+- **58 presets d'artistes** (53 guitaristes, 5 bassistes), de Mac DeMarco à James Hetfield : photo, « comment ça sonne », « comment c'est fait » et source.
+- **Limiteur de sortie** : le son reste sous -1 dBFS, sans écrêtage. Un voyant CLIP signale une entrée trop forte.
 - **Accordeur** jusqu'au Si grave des 5 cordes, **métronome** avec tap tempo.
 - **Visualiseur** : après une minute d'inactivité, ou avec la touche **V**.
 - Réglages sauvegardés automatiquement, plus de 110 paramètres automatisables dans le plugin.
@@ -92,12 +94,16 @@ Pensés pour la basse : le chorus et la reverb laissent les graves intacts, le d
 - **Basse** : Clean, Funk Slap, Motown, Rock, Punk, Metal, Thrash Metal, Djent, Reggae / Dub, Synth Bass, Fuzz Doom, Jazz, Ambient.
 - **Guitare** : Clean, Blues, Funk, Classic Rock, Hard Rock, Grunge, Metal, Thrash Metal, Djent, Shoegaze, Surf, Jazz.
 
+### Les artistes
+
+Ces presets s'inspirent du son des artistes, sans affiliation ni approbation de leur part. Ce sont des points de départ réglés d'après des interviews et des articles, pas des copies. Les photos sont sous licence libre : auteur et licence sont affichés sur chaque fiche et listés dans [`credits.json`](app/ui/artists/credits.json). Ils sont dans l'application, pas dans le plugin.
+
 ## Thèmes
 
-**Glass** est l'interface par défaut. Six autres se choisissent dans **Options > Apparence**.
+Deux thèmes, au choix dans **Options > Apparence** : **Uneri**, un rack photoréaliste dont la lumière suit le preset, et **Vista**, tout en verre Aero.
 
 <p align="center">
-  <img src="docs/images/skins.png" alt="Les thèmes Glass, Yoru, Cyberpunk, Tweed 59, Inferno, Insanity et Studio" width="100%">
+  <img src="docs/images/skins.png" alt="Les thèmes Uneri et Vista" width="100%">
 </p>
 
 ## Comment ça marche
@@ -107,7 +113,7 @@ flowchart LR
     IN([Basse ou guitare]) --> ENGINE
     subgraph ENGINE [Moteur audio Rust]
         direction LR
-        G[Gate] --> C[Compresseur] --> FX[Hauteur, filtres, saturation] --> AMP[Shinkai ou Arashi] --> CAB[Baffle] --> MOD[Modulation, delay, reverb]
+        G[Gate] --> C[Compresseur] --> FX[Hauteur, filtres, saturation] --> AMP[Shinkai ou Arashi] --> CAB[Baffle] --> MOD[Modulation, delay, reverb] --> LIM[Limiteur]
     end
     ENGINE --> OUT([Casque ou enceintes])
     UI[Interface web] <-- JSON --> ENGINE
@@ -115,7 +121,7 @@ flowchart LR
 
 | Dossier | Rôle |
 |---|---|
-| [`crates/or-dsp`](crates/or-dsp) | Tout le son : effets, amplis, chaîne, styles, accordeur. Sans dépendance. |
+| [`crates/or-dsp`](crates/or-dsp) | Tout le son : effets, amplis, chaîne, limiteur, styles, artistes, accordeur. Sans dépendance. |
 | [`plugin`](plugin) | Plugin VST3 / CLAP, avec [nih-plug](https://github.com/robbert-vdh/nih-plug). |
 | [`app`](app) | Application autonome : audio temps réel ([cpal](https://github.com/RustAudio/cpal)) et pont vers l'interface ([wry](https://github.com/tauri-apps/wry)). |
 | [`app/ui`](app/ui) | Interface en HTML, CSS et JavaScript, sans framework ni étape de build. |
@@ -141,7 +147,7 @@ bash scripts/package-macos.sh               # paquet macOS, dans dist/
 <summary>Travailler sur l'interface</summary>
 
 - Dans l'application, avec rechargement par F5 (PowerShell) : `$env:KOTOBA_UNERI_UI_DIR="app/ui"; cargo run -p kotoba-uneri-app`
-- Dans un navigateur : `target\release\kotoba-uneri.exe --dump-ui-mock app/ui/dev-mock.js`, puis ouvre `app/ui/index.html?skin=glass&demo=1`.
+- Dans un navigateur : `target\release\kotoba-uneri.exe --dump-ui-mock app/ui/dev-mock.js`, puis ouvre `app/ui/index.html?skin=rack&demo=1`.
 - Régénérer les images : `powershell -File scripts/screenshots.ps1`
 
 </details>

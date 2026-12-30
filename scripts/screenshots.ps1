@@ -35,13 +35,13 @@ Remove-Item Env:KOTOBA_UNERI_CONFIG_DIR
 
 # 2. Une capture par skin, chacune avec un style qui lui va bien.
 $ui = "file:///" + ((Resolve-Path app\ui\index.html).Path -replace '\\', '/')
-$shots = [ordered]@{ glass = "synth"; yoru = "synth"; cyber = "g-shoegaze"; tweed = "motown"; inferno = "g-metal"; insanity = "thrash"; studio = "g-metal" }
+$shots = [ordered]@{ rack = "g-metal"; vista = "synth" }
 "Captures :"
 foreach ($skin in $shots.Keys) {
-  Shoot "$ui`?skin=$skin&style=$($shots[$skin])&demo=1" "skin-$skin.png" 1360 880
+  Shoot "$ui`?skin=$skin&style=$($shots[$skin])&panel=tools&demo=1" "skin-$skin.png" 1360 880
 }
 
-Shoot "$ui`?skin=glass&style=synth&demo=1&viz=1" "visualizer.png" 1360 880
+Shoot "$ui`?skin=rack&style=synth&demo=1&viz=1" "visualizer.png" 1360 880
 
 # 3. Bannière et planche des skins (elles réutilisent les captures ci-dessus).
 $vis = "file:///" + ((Resolve-Path scripts\visuals).Path -replace '\\', '/')

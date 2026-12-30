@@ -1,0 +1,128 @@
+/* =============================================================================
+   VISTA — hommage appuyé au bureau de 2007 : aurore, verre Aero, orbe, horloge.
+   Habillage par-dessus rack.css. Tout est dessiné ici, sans image ni logo tiers.
+   ========================================================================== */
+
+[data-skin="vista"] {
+  /* !important : la couleur du preset est posée en ligne par app.js. */
+  --hot: #3fc4ff !important;
+  --cool: #2fae6a !important;
+  --font: "Segoe UI", "Frutiger", "Open Sans", Tahoma, sans-serif;
+  --aero: linear-gradient(180deg, rgba(150, 200, 218, 0.62), rgba(40, 80, 98, 0.8) 13%, rgba(6, 20, 30, 0.84) 13.5%, rgba(14, 60, 78, 0.78));
+  --gel: linear-gradient(180deg, #f2fbff 0%, #bfe6fa 48%, #7cc8ee 50%, #b4ecff 100%);
+}
+[data-skin="vista"] body::before {
+  background:
+    radial-gradient(60% 60% at 10% 110%, rgba(155, 238, 116, 0.9), transparent 70%),
+    radial-gradient(60% 80% at 95% -10%, rgba(69, 212, 245, 0.9), transparent 70%),
+    linear-gradient(160deg, #04263c, #0a6480 50%, #0e7560);
+}
+/* L'aurore baigne aussi le mur, de chaque côté de l'appareil ; les câbles restent noirs. */
+[data-skin="vista"] main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(170deg, #1c9fd0, #17b89a 55%, #a6e85c) left / 83px 100% no-repeat,
+    linear-gradient(190deg, #5fe0ff, #1c8fd0 50%, #3fd08a) right / 83px 100% no-repeat;
+  mix-blend-mode: color-dodge;
+  opacity: 0.6;
+}
+
+[data-skin="vista"] .console { box-shadow: 0 0 0 1px rgba(190, 240, 255, 0.55), 0 0 26px rgba(63, 196, 255, 0.45); }
+[data-skin="vista"] .console::before {
+  background:
+    radial-gradient(60% 70% at 18% 105%, #9bee74, rgba(60, 170, 110, 0.6) 42%, transparent),
+    radial-gradient(60% 90% at 85% 0%, #45d4f5, rgba(16, 110, 160, 0.6) 50%, transparent),
+    url(rack/silk.webp) center / cover,
+    linear-gradient(160deg, #052c44, #0a6480 50%, #0e7560);
+  background-blend-mode: normal, normal, soft-light, normal;
+  filter: none;
+  animation: vista-aurora 14s ease-in-out infinite alternate;
+}
+@keyframes vista-aurora {
+  from { filter: hue-rotate(-14deg) brightness(0.95); transform: scale(1.02); }
+  to { filter: hue-rotate(16deg) brightness(1.15); transform: scale(1.14) translateX(-2%); }
+}
+[data-skin="vista"] .drum-zone { background: linear-gradient(180deg, rgba(0, 6, 10, 0.96), rgba(10, 40, 54, 0.92) 40%, rgba(12, 48, 64, 0.92) 60%, rgba(0, 6, 10, 0.96)); }
+[data-skin="vista"] .drum-item { color: #9cb9c6; }
+[data-skin="vista"] .drum-item.selected { font-size: 34px; text-shadow: 0 1px 3px #001a2c, 0 0 14px rgba(120, 220, 255, 0.9); }
+[data-skin="vista"] .drum-lens {
+  display: block;
+  left: 8px;
+  right: 8px;
+  height: 70px;
+  z-index: -1;
+  border: 1px solid #bff0ff;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(170, 230, 255, 0.6), rgba(50, 140, 200, 0.45) 48%, rgba(6, 64, 116, 0.62) 50%, rgba(60, 190, 240, 0.55));
+  box-shadow: 0 0 24px rgba(63, 196, 255, 0.45);
+}
+[data-skin="vista"] :is(.widget.tuner, .widget.metro, .preset-card, .browser) {
+  border-radius: 9px;
+  border-color: rgba(220, 245, 255, 0.75);
+  background: var(--aero);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 16px 34px rgba(0, 16, 28, 0.7), 0 0 18px rgba(63, 196, 255, 0.3);
+}
+[data-skin="vista"] .preset-card .portrait { border-bottom: 1px solid rgba(220, 245, 255, 0.75); }
+[data-skin="vista"] .card-body h2 { color: #8fe0ff; }
+[data-skin="vista"] .browser input { border-radius: 3px; color: #10202c; background: #f4fbff; border-color: #7fb4cf; }
+[data-skin="vista"] .browser input::placeholder { color: #4a6473; font-style: italic; }
+[data-skin="vista"] .browser button { border-radius: 4px; color: #dcebf2; }
+[data-skin="vista"] :is(.browser button, .instrument-switch button, .seg button).on {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(190, 236, 255, 0.6), rgba(70, 160, 215, 0.5) 48%, rgba(10, 84, 140, 0.65) 50%, rgba(60, 180, 235, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(200, 242, 255, 0.8);
+}
+/* Boutons « gel » du métronome, brillants jusqu'à l'excès. */
+[data-skin="vista"] :is(.round-btn, .metro .pill-btn, .modal .pill-btn, .uac-actions button) {
+  color: #0c2a3d;
+  border: 1px solid #2c628b;
+  background: var(--gel) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 2px 8px rgba(0, 20, 40, 0.6);
+}
+[data-skin="vista"] :is(.round-btn, .pill-btn, .uac-actions button):hover { filter: brightness(1.08); }
+
+/* Barre des tâches et orbe. */
+[data-skin="vista"] .topbar { background: linear-gradient(180deg, rgba(150, 190, 206, 0.75), rgba(40, 66, 80, 0.85) 46%, rgba(4, 10, 14, 0.92) 50%, rgba(20, 58, 74, 0.9)); box-shadow: inset 0 0 0 1px rgba(210, 240, 252, 0.5); }
+[data-skin="vista"] .topbar :is(.icon-btn, .power, .view-toggles button, .instrument-switch button) { color: #e4f2f8; }
+[data-skin="vista"] #preset-name { text-shadow: 0 1px 3px #000; }
+[data-skin="vista"] .orb {
+  grid-area: 1 / 1;
+  display: block;
+  width: 62px;
+  height: 62px;
+  margin: -10px 6px -10px -28px;
+  border: 2px solid #d8f4ff;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'><path d='M2 7c5-7 8 6 13 0s8 6 13 0M2 15c5-7 8 6 13 0s8 6 13 0'/></svg>") center / 32px no-repeat,
+    radial-gradient(80% 45% at 50% 18%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(circle at 50% 102%, #9af4ff, #1f8fd6 42%, #0a3f7c 62%, #8accf2);
+  box-shadow: 0 0 18px rgba(63, 196, 255, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+  transition: box-shadow 0.25s, filter 0.25s;
+}
+[data-skin="vista"] .orb:hover { filter: brightness(1.2); box-shadow: 0 0 34px #7fe3ff, inset 0 2px 3px #fff; }
+[data-skin="vista"] .clock { display: block; padding: 0 4px 0 6px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-skin="vista"] .stages button.on { text-shadow: 0 0 10px #7fe3ff; }
+
+/* Options façon fenêtre Aero, avec sa croix rouge. */
+[data-skin="vista"] .modal { background: rgba(2, 20, 32, 0.45); }
+[data-skin="vista"] .modal-card { border-radius: 8px; background: var(--aero); background: linear-gradient(180deg, rgba(160, 206, 224, 0.9), rgba(60, 108, 128, 0.95) 34px, #0c2c3c 35px, #0b3a4c); box-shadow: 0 0 0 1px #d8f4ff, 0 0 40px rgba(63, 196, 255, 0.5), 0 30px 80px #000; }
+[data-skin="vista"] .modal-head { margin-top: -14px; }
+[data-skin="vista"] .modal-head h2 { font-size: 15px; text-shadow: 0 0 8px #fff, 0 0 4px #fff; color: #06202e; }
+[data-skin="vista"] #close-settings { width: 48px; height: 22px; border: 1px solid #5c1408; border-radius: 0 0 6px 6px; color: #fff; background: linear-gradient(180deg, #f3b4a4, #d9583c 48%, #b3220c 50%, #ee7a4e); box-shadow: 0 0 10px rgba(255, 90, 50, 0.6); }
+
+/* Alerte de saturation. */
+.uac { position: fixed; left: 50%; top: 18%; z-index: 9; width: 420px; margin-left: -210px; padding: 8px; border: 1px solid #d8f4ff; border-radius: 8px; color: #10202c; background: rgba(196, 230, 243, 0.95); box-shadow: 0 20px 50px #000; }
+.uac-bar { padding: 2px 4px 7px; font-weight: 600; }
+.uac h2 { margin: 0; padding: 12px 14px; font-size: 17px; font-weight: 400; color: #fff; background: linear-gradient(90deg, #0a5a5f, #14693f); }
+.uac p { margin: 0; padding: 12px 14px; line-height: 1.45; background: #fff; }
+.uac-actions { display: flex; justify-content: flex-end; padding: 0 14px 14px; background: #fff; }
+.uac-actions button { min-height: 36px; padding: 0 22px; border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="vista"] .console::before { animation: none; }
+}

@@ -24,12 +24,13 @@ function send(msg) {
 function receive(msg) {
   if (msg.type === "state") {
     S.catalog = msg.catalog;
+    for (const a of S.catalog.artists) [a.color, a.color2] = GENRE_COLORS[a.genre] || GENRE_COLORS.Rock;
     S.settings = msg.settings;
     S.style = msg.style;
     S.audio = msg.audio;
     S.metronome = msg.metronome;
     S.instrument = msg.instrument || "bass";
-    applySkin(msg.skin || "glass", false);
+    applySkin(msg.skin || "rack", false);
     if (!built) build();
     syncAll();
   } else if (msg.type === "meters") {
@@ -48,19 +49,14 @@ function h(tag, cls, html) {
   return e;
 }
 
-const FX_COLORS = {
-  gate: "#8fa3b3", comp: "#4aa8ff", octave: "#7a7dff", envf: "#2fd0e0", pitch: "#b76bff",
-  detune: "#d983ff", drive: "#ff6a3d", thrash: "#e01b24", amp: "#ff7a3d", gamp: "#ff7a3d", boost: "#f4511e", swell: "#80cbc4", wah: "#26a69a",
-  ring: "#c0ca33", vibrato: "#ab47bc", rotary: "#8d6e63", cab: "#c7854f", eq: "#9fd65a",
-  crush: "#ff3d7f", chorus: "#4fe0d0", flanger: "#3db8ff", phaser: "#6fd86f", trem: "#ffc23d",
-  delay: "#9b7bff", reverb: "#5c9cff",
+/** Lumière du rack par famille d'artistes : [principale, secondaire]. */
+const GENRE_COLORS = {
+  Rock: ["#ff7a2e", "#d0245c"], Blues: ["#5aa8ff", "#2b3fd0"], Metal: ["#ff4a30", "#7a1fd0"],
+  Grunge: ["#a6e04a", "#1f8f7a"], Indie: ["#ffb14a", "#2f6bff"], "New wave": ["#4fe3d0", "#5a35e0"],
+  Planant: ["#9a8cff", "#c23fd8"], Funk: ["#ffd23f", "#e0457a"],
 };
-const CATEGORIES = [
-  ["all", "Tous"], ["dynamics", "Dynamique"], ["drive", "Saturation"], ["filter", "Filtres"],
-  ["pitch", "Pitch"], ["modulation", "Modulation"], ["space", "Espace"],
-];
-const catLabel = (id) => (CATEGORIES.find((c) => c[0] === id) || [, ""])[1];
 
+const findPreset = (id) => S.catalog.styles.find((s) => s.id === id) || S.catalog.artists.find((a) => a.id === id);
 const fxDef = (id) => S.catalog.fx.find((f) => f.id === id);
 const fxState = (id) => S.settings.fx[id];
 
@@ -105,9 +101,8 @@ const tip = (() => {
 // --------------------------------------------------------------------- potard
 
 /** Potard rotatif : glisser verticalement, molette, Maj = fin, double-clic = défaut. */
-function knob({ spec, value, color, cls = "", label, onChange }) {
+function knob({ spec, value, cls = "", label, onChange }) {
   const el = h("div", `knob ${cls}`);
-  el.style.setProperty("--c", color);
   el.innerHTML = `
     <div class="knob-dial">
       <svg class="knob-ring" viewBox="0 0 100 100">
@@ -278,6 +273,16 @@ function fader(el, { label, min, max, onChange }) {
       cur = v;
       render();
     },
+    /** Voyant de saturation : reste allumé 1,5 s. */
+    clip() {
+      el.classList.add("clip");
+      el.querySelector(".fader-label").textContent = "CLIP";
+      clearTimeout(el._clipTimer);
+      el._clipTimer = setTimeout(() => {
+        el.classList.remove("clip");
+        el.querySelector(".fader-label").textContent = label;
+      }, 1500);
+    },
     level(n) {
       const lit = Math.round(n * leds.length);
       leds.forEach((l, i) => l.classList.toggle("on", i < lit));
@@ -290,16 +295,17 @@ function fader(el, { label, min, max, onChange }) {
 // =============================================================================
 
 function build() {
-  built = true;
   buildTopbar();
   buildTuner();
   buildMetronome();
   buildDrum();
+  buildPanels();
   buildChain();
   buildFaders();
   buildAmp();
   buildBoard();
   buildSettings();
+  built = true;
 }
 
 function setParam(fx, param, value) {
@@ -313,128 +319,27 @@ function setEnabled(fx, enabled) {
   send({ type: "set_enabled", fx, enabled });
   syncPedal(fx);
   syncAmp();
-  syncChain();
-  syncTabs();
+  syncStages();
   syncPreset();
 }
 
 // --------------------------------------------------------------------- skins
 
-/** Les skins disponibles (le style de chacun est dans skins.css). */
+/** Les thèmes : disposition commune dans rack.css, habillage Vista dans vista.css. */
 const SKINS = [
-  { id: "glass", name: "Glass", desc: "Verre dépoli et houle", swatch: "linear-gradient(135deg, #0a1024 0 30%, #2f4f9e 30% 62%, #5eead4 62%)" },
-  { id: "yoru", name: "Yoru", desc: "Cuir noir, cuivre et givre", swatch: "linear-gradient(135deg, #0b0d12 0 40%, #c7854f 40% 65%, #6fd8ff 65%)" },
-  { id: "cyber", name: "Cyberpunk", desc: "Néon, lignes de balayage, glitch", swatch: "linear-gradient(135deg, #06050c 0 35%, #ff2bd6 35% 65%, #00f0ff 65%)" },
-  { id: "tweed", name: "Tweed 59", desc: "Ampli vintage, ivoire et ambre", swatch: "repeating-linear-gradient(45deg, #c8a46a 0 3px, #8a6a3a 3px 6px)" },
-  { id: "inferno", name: "Inferno", desc: "Blackwork : encre, os et épines", swatch: "linear-gradient(135deg, #000 0 42%, #f0ebe3 42% 47%, #000 47% 72%, #8a8a8a 72% 75%, #000 75%)" },
-  { id: "insanity", name: "Insanity", desc: "Black metal : épines, chaînes, sang", swatch: "linear-gradient(160deg, #000 0 38%, #d8d1c0 38% 44%, #000 44% 70%, #7a0000 70%)" },
-  { id: "studio", name: "Studio", desc: "Photoréaliste : gros plan sur l'ampli", swatch: "url(studio/face.webp) 28% 14% / 900%" },
+  { id: "rack", name: "Uneri", desc: "Rack photoréaliste, lumière selon le preset", swatch: "url(rack/rack.webp) 12% 88% / 620%" },
+  { id: "vista", name: "Vista", desc: "Verre Aero, aurore et orbe, sans retenue", swatch: "linear-gradient(180deg, #ffffff99, #ffffff22 48%, #00000055 50%, transparent), linear-gradient(120deg, #0a3f7c, #1fa8d6 55%, #7be06a)" },
 ];
 
-// ------------------------------------------------- formes générées pour les skins
-
-/** Générateur pseudo-aléatoire déterministe (mêmes formes à chaque lancement). */
-function rng(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Potard en étoile hérissée (clip-path). */
-function starClip(points, inner) {
-  const pts = [];
-  for (let i = 0; i < points * 2; i++) {
-    const a = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
-    const r = i % 2 === 0 ? 50 : inner;
-    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`);
-  }
-  return `polygon(${pts.join(", ")})`;
-}
-
-/** Bord supérieur déchiqueté et symétrique (silhouette de l'ampli). */
-function jaggedClip(teeth, depth, seed) {
-  const rand = rng(seed);
-  const half = Array.from({ length: Math.ceil(teeth / 2) }, () => rand());
-  const heights = half.concat([...half].reverse()).slice(0, teeth);
-  const pts = [`0 ${depth}px`];
-  heights.forEach((h, i) => {
-    const x0 = (i / teeth) * 100;
-    const x1 = ((i + 0.5) / teeth) * 100;
-    pts.push(`${x0.toFixed(2)}% ${depth}px`, `${x1.toFixed(2)}% ${(depth * (1 - (0.35 + 0.65 * h))).toFixed(1)}px`);
-  });
-  pts.push(`100% ${depth}px`, "100% 100%", "0 100%");
-  return `polygon(${pts.join(", ")})`;
-}
-
-/**
- * Logo façon black metal : lettres déchiquetées (filtre SVG) hérissées d'épines,
- * parfaitement symétrique comme les logos du genre.
- */
-function blackMetalLogo(text, color = "#0b0b0b") {
-  const n = text.length;
-  const letterW = 40;
-  const W = n * letterW + 120;
-  const H = 150;
-  const base = 96;
-  const cap = 52;
-  const rand = rng(666);
-  const spikes = [];
-  const thorn = (x, y, dx, dy, w) => {
-    // Épine fine : base large, pointe effilée.
-    const len = Math.hypot(dx, dy);
-    const nx = (-dy / len) * w, ny = (dx / len) * w;
-    return `M${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)} L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)} L${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)} Z`;
-  };
-  const left = 60;
-  for (let i = 0; i < Math.ceil(n / 2); i++) {
-    const cx = left + i * letterW + letterW / 2;
-    // Épines vers le haut et vers le bas, plus longues au centre.
-    const center = 1 - Math.abs(i + 0.5 - n / 2) / (n / 2);
-    for (const side of [-1, 1]) {
-      const count = 1 + Math.floor(rand() * 2);
-      for (let k = 0; k < count; k++) {
-        const x = cx + (rand() - 0.5) * letterW * 0.7;
-        const y = side < 0 ? base - cap + 2 : base - 2;
-        const len = (10 + rand() * 24) * (0.6 + center);
-        const dx = (rand() - 0.5) * 16;
-        spikes.push([x, y, dx, side * len, 1.6 + rand() * 1.2]);
-      }
-    }
-  }
-  // Grandes épines horizontales aux extrémités et axe central.
-  spikes.push([left + 6, base - cap / 2, -54, -6, 3], [left + 6, base - 8, -38, 14, 2.2]);
-  spikes.push([W / 2, base - cap, 0, -40, 3], [W / 2, base, 0, 34, 2.6]);
-  const paths = [];
-  for (const [x, y, dx, dy, w] of spikes) {
-    paths.push(thorn(x, y, dx, dy, w));
-    if (x !== W / 2) paths.push(thorn(W - x, y, -dx, dy, w)); // miroir
-  }
-  return `
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-      <g fill="${color}">
-        <path d="${paths.join(" ")}" filter="url(#f-rough)"/>
-        <text x="${W / 2}" y="${base}" text-anchor="middle" textLength="${n * letterW}" lengthAdjust="spacingAndGlyphs"
-              font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${cap * 1.32}"
-              filter="url(#f-shred)">${text}</text>
-      </g>
-    </svg>`;
-}
-
-function setupSkinShapes() {
-  // Le thème Studio est une scène dessinée en 1360×880, mise à l'échelle de la fenêtre.
+/** La scène fait toujours 1360×880 points ; --fit l'adapte à la fenêtre. */
+function setupFit() {
   const fit = () => document.documentElement.style.setProperty("--fit", Math.min(innerWidth / 1360, innerHeight / 880).toFixed(4));
   fit();
   window.addEventListener("resize", fit);
-  const root = document.documentElement.style;
-  root.setProperty("--star-clip", starClip(12, 36));
-  root.setProperty("--amp-clip", jaggedClip(34, 26, 13));
 }
 
 function applySkin(id, persist) {
-  if (!SKINS.some((s) => s.id === id)) id = "glass";
+  if (!SKINS.some((s) => s.id === id)) id = SKINS[0].id; // thème retiré depuis
   document.documentElement.dataset.skin = id;
   for (const b of document.querySelectorAll(".skin-item")) b.classList.toggle("on", b.dataset.skin === id);
   if (persist) send({ type: "set_skin", id });
@@ -457,7 +362,7 @@ function buildSkins() {
 // ------------------------------------------------------------------ en-tête
 
 function buildTopbar() {
-  setupSkinShapes();
+  setupFit();
   setupVisualizer();
   buildSkins();
   ui.instrument = seg($("instrument"), [["bass", "BASSE"], ["guitar", "GUITARE"]], selectInstrument);
@@ -466,6 +371,11 @@ function buildTopbar() {
   $("preset-mod").addEventListener("click", () => S.style && selectStyle(S.style));
   $("power").addEventListener("click", togglePower);
   $("open-settings").addEventListener("click", () => openOptions("audio"));
+  $("orb").addEventListener("click", () => openOptions("look"));
+  $("uac-ok").addEventListener("click", () => ($("uac").hidden = true));
+  const clock = () => ($("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
+  clock();
+  setInterval(clock, 5000);
 }
 
 function togglePower() {
@@ -475,7 +385,7 @@ function togglePower() {
 }
 
 function selectStyle(id) {
-  const st = S.catalog.styles.find((s) => s.id === id);
+  const st = findPreset(id);
   if (!st) return;
   const keep = S.settings;
   S.settings = structuredClone(st.settings);
@@ -488,21 +398,9 @@ function selectStyle(id) {
   syncAll();
 }
 
-/** Passe de la basse à la guitare (ou l'inverse) : on charge le 1er style de l'instrument. */
+/** Passe de la basse à la guitare (ou l'inverse) : on charge le 1er preset de l'instrument. */
 function selectInstrument(instrument) {
-  if (instrument === S.instrument) return;
-  const first = stylesFor(instrument)[0];
-  if (!first) return;
-  send({ type: "set_instrument", id: instrument });
-  // Rust renvoie l'état complet ; on applique déjà localement pour la réactivité.
-  const keep = S.settings;
-  S.settings = structuredClone(first.settings);
-  S.settings.input_gain_db = keep.input_gain_db;
-  S.settings.output_gain_db = keep.output_gain_db;
-  S.settings.oversampling = keep.oversampling;
-  S.style = first.id;
-  S.instrument = instrument;
-  syncAll();
+  if (instrument !== S.instrument) selectStyle(presetsFor(bank, instrument)[0].id);
 }
 
 // ---------------------------------------------------------------- accordeur
@@ -619,13 +517,15 @@ const drum = {
   settleTimer: null,
 };
 
-/** Styles de l'instrument joué, dans l'ordre du catalogue. */
-const stylesFor = (instrument) => S.catalog.styles.filter((s) => s.instrument === instrument);
+/** Contenu de la roue : « styles » ou « artists ». */
+let bank = "styles";
+/** Presets de l'instrument joué, dans l'ordre du catalogue. */
+const presetsFor = (bank, instrument) => S.catalog[bank].filter((s) => s.instrument === instrument);
 
 function buildDrum() {
-  const itemH = 52;
   const cyl = $("drum-cyl");
-  // Géométrie et contenu dépendent de l'instrument : reconstruits à chaque changement.
+  // Le contenu dépend de l'instrument et de la banque.
+  const itemH = 88;
   let styles = [];
   let items = [];
   let n = 1;
@@ -634,10 +534,15 @@ function buildDrum() {
 
   const mod = (a) => ((a % n) + n) % n;
   function render() {
-    cyl.style.transform = `translateZ(${-radius}px) rotateX(${drum.pos * stepDeg}deg)`;
+    cyl.style.transform = `translateZ(${-radius}px)`;
     const sel = mod(Math.round(drum.pos));
-    items.forEach((it, i) => it.classList.toggle("selected", i === sel));
-    $("drum-desc").textContent = styles[sel]?.description ?? "";
+    items.forEach((it, i) => {
+      // Écart au centre, par le plus court chemin : le tambour tourne à l'infini.
+      const d = mod(i - drum.pos + n / 2) - n / 2;
+      it.style.transform = `rotateX(${-d * stepDeg}deg) translateZ(${radius}px)`;
+      it.classList.toggle("far", Math.abs(d) * stepDeg > 75);
+      it.classList.toggle("selected", i === sel);
+    });
   }
   function settle() {
     drum.pos = Math.round(drum.pos);
@@ -654,17 +559,17 @@ function buildDrum() {
     render();
     if (commit) settle();
   }
-  drum.rebuild = (instrument) => {
-    drum.instrument = instrument;
-    styles = stylesFor(instrument);
+  drum.rebuild = () => {
+    const instrument = S.instrument;
+    drum.key = `${bank} ${instrument}`;
+    styles = presetsFor(bank, instrument);
     n = Math.max(styles.length, 1);
-    stepDeg = 360 / n;
+    // Cran borné : la roue garde la même courbure avec 5 presets ou avec 50.
+    stepDeg = clamp(360 / n, 26, 30);
     radius = itemH / 2 / Math.tan(((stepDeg / 2) * Math.PI) / 180);
     cyl.innerHTML = "";
     items = styles.map((st, i) => {
-      const it = h("div", "drum-item", `<span class="swatch"></span><span>${st.name}</span>`);
-      it.style.setProperty("--c", st.color);
-      it.style.transform = `rotateX(${-i * stepDeg}deg) translateZ(${radius}px)`;
+      const it = h("div", "drum-item", st.name);
       it.addEventListener("click", () => {
         if (drum.dragged) return;
         goTo(i, true);
@@ -672,12 +577,8 @@ function buildDrum() {
       cyl.appendChild(it);
       return it;
     });
-    drum.pos = 0;
+    drum.pos = Math.max(0, styles.findIndex((s) => s.id === S.style));
     render();
-    // Bandeau défilant : l'instrument et ses styles, répétés pour une boucle sans couture.
-    const words = [instrument === "guitar" ? "Guitare" : "Basse", ...styles.map((s) => s.name)];
-    const line = words.map((w) => `<span>${w}</span>`).join("");
-    $("marquee-track").innerHTML = line + line;
   };
   drum.step = (d, commit) => {
     drum.pos = Math.round(drum.pos) + d;
@@ -689,7 +590,7 @@ function buildDrum() {
     const i = styles.findIndex((s) => s.id === id);
     if (i >= 0) goTo(i, false);
   };
-  drum.rebuild(S.instrument);
+  drum.rebuild();
 
   const el = $("drum");
   el.addEventListener("wheel", (e) => {
@@ -728,6 +629,125 @@ function buildDrum() {
   });
 }
 
+/** Remplit la roue avec les styles ou les artistes, sans changer le son. */
+function setBank(id) {
+  bank = id;
+  drum.rebuild();
+  syncBrowser();
+}
+
+// ------------------------------------------------------------ fiche et liste
+
+const panels = { left: "card", list: true, genre: "Tous" };
+
+function buildPanels() {
+  for (const b of $("view-toggles").children) {
+    b.addEventListener("click", () => {
+      const id = b.dataset.panel;
+      if (id === "list") panels.list = !panels.list;
+      else panels.left = panels.left === id ? "" : id;
+      syncPanels();
+    });
+  }
+  $("browser-search").addEventListener("input", syncBrowser);
+  syncPanels();
+}
+
+function syncPanels() {
+  const root = document.documentElement.dataset;
+  root.left = panels.left;
+  root.list = panels.list ? "on" : "off";
+  for (const b of $("view-toggles").children) {
+    const on = b.dataset.panel === "list" ? panels.list : panels.left === b.dataset.panel;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  }
+}
+
+/** Photo d'un artiste, ou ses initiales quand aucune photo libre n'existe. */
+function portrait(p) {
+  if (p.photo) {
+    const img = h("img", "portrait");
+    img.src = `artists/${p.id}.webp`;
+    img.alt = "";
+    img.draggable = false;
+    return img;
+  }
+  const el = h("span", "portrait");
+  el.style.setProperty("--c", p.color);
+  if (p.genre) el.textContent = p.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
+  return el;
+}
+
+function link(url, text) {
+  const a = h("a");
+  a.href = url;
+  a.target = "_self"; // Rust intercepte et ouvre le navigateur
+  a.textContent = text;
+  return a;
+}
+
+function syncCard() {
+  const p = findPreset(S.style);
+  const card = $("preset-card");
+  card.innerHTML = "";
+  if (!p) return;
+  card.appendChild(portrait(p));
+  const body = h("div", "card-body");
+  const add = (tag, text) => (body.appendChild(h(tag)).textContent = text);
+  add("strong", p.genre || "Style");
+  add("h2", "Comment ça sonne");
+  add("p", p.description);
+  if (p.recipe) {
+    add("h2", "Comment c'est fait");
+    add("p", p.recipe);
+    const foot = h("p", "card-foot", "Inspiré de l'artiste, sans affiliation. ");
+    foot.appendChild(link(p.source, "Source"));
+    if (p.photo) {
+      foot.append(". Photo recadrée : ");
+      foot.appendChild(link(p.photo.page, `${p.photo.by}, ${p.photo.lic}`));
+    }
+    body.appendChild(foot);
+  }
+  card.appendChild(body);
+}
+
+/** Liste filtrée par famille et par recherche ; « Styles » donne les styles maison. */
+function syncBrowser() {
+  const artists = presetsFor("artists", S.instrument);
+  const genres = ["Tous", ...new Set(artists.map((a) => a.genre)), "Styles"];
+  if (!genres.includes(panels.genre)) panels.genre = "Tous";
+  const current = bank === "styles" ? "Styles" : panels.genre === "Styles" ? "Tous" : panels.genre;
+  const col = $("browser-genres");
+  col.innerHTML = "";
+  for (const g of genres) {
+    const b = h("button", g === current ? "on" : "", g);
+    b.addEventListener("click", () => {
+      panels.genre = g;
+      setBank(g === "Styles" ? "styles" : "artists");
+    });
+    col.appendChild(b);
+  }
+  const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = fold($("browser-search").value.trim());
+  // Une recherche porte sur tout, quelle que soit la famille affichée.
+  const pool = q
+    ? [...artists, ...presetsFor("styles", S.instrument)].filter((p) => fold(`${p.name} ${p.genre || ""}`).includes(q))
+    : presetsFor(bank, S.instrument).filter((p) => bank === "styles" || current === "Tous" || p.genre === current);
+  const rows = $("browser-rows");
+  const scroll = rows.scrollTop;
+  rows.innerHTML = "";
+  for (const p of pool) {
+    const b = h("button", p.id === S.style ? "on" : "");
+    b.appendChild(portrait(p));
+    b.append(p.name);
+    b.addEventListener("click", () => selectStyle(p.id));
+    rows.appendChild(b);
+  }
+  if (!pool.length) rows.appendChild(h("p", "", "Aucun résultat."));
+  rows.scrollTop = scroll;
+}
+
 // -------------------------------------------------------------- chaîne du signal
 
 function buildChain() {
@@ -739,32 +759,6 @@ function buildChain() {
     send({ type: "set_global", key: "oversampling", value: v });
     ui.quality.set(v);
   });
-}
-
-function syncChain() {
-  const flow = $("chain-flow");
-  flow.innerHTML = "";
-  const node = (label, color, cls = "", fx) => {
-    const n = h("span", `chain-node ${cls}`, `${color ? "<i></i>" : ""}${label}`);
-    if (color) n.style.setProperty("--c", color);
-    if (fx) {
-      n.title = "Cliquer pour couper";
-      n.addEventListener("click", () => setEnabled(fx, false));
-    }
-    return n;
-  };
-  const arrow = () => h("span", "chain-arrow", "›");
-  flow.appendChild(node("Entrée", null, "io"));
-  let count = 0;
-  for (const f of S.catalog.fx) {
-    if (!fxState(f.id).enabled) continue;
-    count++;
-    flow.appendChild(arrow());
-    flow.appendChild(node(f.name, FX_COLORS[f.id], "", f.id));
-  }
-  flow.appendChild(arrow());
-  flow.appendChild(node("Sortie", null, "io"));
-  $("chain-count").textContent = `· ${count} actif${count > 1 ? "s" : ""}`;
 }
 
 // --------------------------------------------------------------------- faders
@@ -790,8 +784,8 @@ function buildFaders() {
 
 /** Les deux têtes d'ampli : Shinkai (basse) et Arashi (guitare). */
 const AMPS = {
-  bass: { fx: "amp", name: "SHINKAI", sub: "BASS AMPLIFIER · MK I", cabs: [0, 1, 2] },
-  guitar: { fx: "gamp", name: "ARASHI", sub: "GUITAR AMPLIFIER · MK I", cabs: [3, 4, 5] },
+  bass: { fx: "amp", cabs: [0, 1, 2] },
+  guitar: { fx: "gamp", cabs: [3, 4, 5] },
 };
 const currentAmp = () => AMPS[S.instrument] || AMPS.bass;
 /** Effets affichés sur la tête d'ampli plutôt que sur le pedalboard. */
@@ -804,14 +798,7 @@ function buildAmp() {
       <div class="amp-left">
         <div class="toggle-wrap">
           <button class="toggle" id="amp-power" title="Ampli : marche / arrêt"></button>
-          <div class="toggle-labels"><span>ON</span><span>OFF</span></div>
         </div>
-        <div class="jewel" id="amp-jewel"></div>
-        <div class="amp-logo">
-          <div class="amp-name" id="amp-name">SHINKAI</div>
-          <div class="amp-sub" id="amp-sub">BASS AMPLIFIER · MK I</div>
-        </div>
-        <div class="amp-logo-bm" id="amp-logo-bm"></div>
       </div>
       <div class="amp-knobs" id="amp-knobs-amp"></div>
       <div class="amp-knobs" id="amp-knobs-gamp"></div>
@@ -826,7 +813,6 @@ function buildAmp() {
         </div>
       </div>
     </div>`;
-  $("amp-logo-bm").innerHTML = blackMetalLogo("INSANITY");
   $("amp-power").addEventListener("click", () => {
     const id = currentAmp().fx;
     setEnabled(id, !fxState(id).enabled);
@@ -840,7 +826,7 @@ function buildAmp() {
     for (const p of fxDef(id).params) {
       if (p.choices.length) continue; // le canal de Arashi est un sélecteur
       const k = knob({
-        spec: p, value: fxState(id).params[p.id], color: "#ff7a3d", cls: "amp-knob",
+        spec: p, value: fxState(id).params[p.id], cls: "amp-knob",
         onChange: (v) => setParam(id, p.id, v),
       });
       ui.knobs.set(`${id}.${p.id}`, k);
@@ -864,9 +850,6 @@ function syncAmp() {
   $("amp").classList.toggle("off", !on);
   $("amp").dataset.instrument = S.instrument;
   $("amp-power").classList.toggle("on", on);
-  $("amp-jewel").classList.toggle("on", on);
-  $("amp-name").textContent = a.name;
-  $("amp-sub").textContent = a.sub;
   $("amp-knobs-amp").hidden = a.fx !== "amp";
   $("amp-knobs-gamp").hidden = a.fx !== "gamp";
   for (const el of document.querySelectorAll(".amp-channel")) el.hidden = a.fx !== "gamp";
@@ -887,49 +870,42 @@ function syncAmp() {
 
 // ------------------------------------------------------------------ pedalboard
 
-let currentTab = "all";
+/** Effets placés avant l'ampli, ampli, effets placés après. */
+const STAGES = [["pre", "Avant ampli"], ["amp", "Ampli"], ["post", "Après ampli"]];
+let stage = "amp";
+const stageOf = (id) => {
+  const order = S.catalog.fx.map((f) => f.id);
+  return order.indexOf(id) < order.indexOf("amp") ? "pre" : "post";
+};
 
 function buildBoard() {
-  const tabs = $("tabs");
-  for (const [id, label] of CATEGORIES) {
+  for (const [id, label] of STAGES) {
     const b = h("button", "", `${label}<span class="count"></span>`);
-    b.dataset.cat = id;
+    b.dataset.stage = id;
     b.addEventListener("click", () => {
-      // Thème Studio : les pédales sont dans un tiroir, recliquer sur l'onglet ouvert le referme.
-      const drawer = $("pedals-scroll");
-      drawer.classList.toggle("open", id !== currentTab || !drawer.classList.contains("open"));
-      currentTab = id;
-      syncTabs();
+      stage = id;
+      syncStages();
+      $("pedals-scroll").scrollLeft = 0;
     });
-    tabs.appendChild(b);
+    $("stages").appendChild(b);
   }
 
   const wrap = $("pedals");
   for (const f of S.catalog.fx) {
     if (!isPedal(f)) continue; // amplis et baffle : sur la tête d’ampli
-    const color = FX_COLORS[f.id] || "#888";
     const el = h("div", "pedal");
-    el.style.setProperty("--c", color);
-    el.dataset.cat = f.category;
     el.title = f.description;
     el.innerHTML = `
-      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
-      <div class="pedal-led"></div>
       <div class="pedal-knobs"></div>
       <div class="pedal-plate">
         <div class="pedal-name">${f.name}</div>
-        <div class="pedal-cat">${catLabel(f.category)}</div>
       </div>
       <button class="footswitch" title="Activer / couper"></button>`;
 
     const knobs = f.params.filter((p) => !p.choices.length);
     const grid = el.querySelector(".pedal-knobs");
-    const cols = knobs.length <= 3 ? knobs.length : knobs.length === 4 ? 2 : 3;
-    grid.style.setProperty("--cols", cols);
-    if (knobs.length <= 3) grid.classList.add("big");
-    if (knobs.length === 3) grid.classList.add("three");
     for (const p of knobs) {
-      const k = knob({ spec: p, value: fxState(f.id).params[p.id], color, onChange: (v) => setParam(f.id, p.id, v) });
+      const k = knob({ spec: p, value: fxState(f.id).params[p.id], onChange: (v) => setParam(f.id, p.id, v) });
       ui.knobs.set(`${f.id}.${p.id}`, k);
       grid.appendChild(k.el);
     }
@@ -946,7 +922,6 @@ function buildBoard() {
     }
     const toggle = () => setEnabled(f.id, !fxState(f.id).enabled);
     el.querySelector(".footswitch").addEventListener("click", toggle);
-    el.querySelector(".pedal-led").addEventListener("click", toggle);
     ui.pedals.set(f.id, el);
     wrap.appendChild(el);
   }
@@ -966,18 +941,16 @@ function syncPedal(id) {
   if (el) el.classList.toggle("on", fxState(id).enabled);
 }
 
-function syncTabs() {
-  for (const b of $("tabs").children) {
-    const cat = b.dataset.cat;
-    b.classList.toggle("on", cat === currentTab);
-    const active = S.catalog.fx.filter(
-      (f) => isPedal(f) && (cat === "all" || f.category === cat) && fxState(f.id).enabled,
-    ).length;
-    b.querySelector(".count").textContent = active ? active : "";
+function syncStages() {
+  document.documentElement.dataset.stage = stage;
+  for (const b of $("stages").children) {
+    const id = b.dataset.stage;
+    b.classList.toggle("on", id === stage);
+    b.setAttribute("aria-pressed", id === stage);
+    const active = S.catalog.fx.filter((f) => isPedal(f) && stageOf(f.id) === id && fxState(f.id).enabled).length;
+    b.querySelector(".count").textContent = active || "";
   }
-  for (const [id, el] of ui.pedals) {
-    el.classList.toggle("hidden", currentTab !== "all" && fxDef(id).category !== currentTab);
-  }
+  for (const [id, el] of ui.pedals) el.classList.toggle("hidden", stageOf(id) !== stage);
 }
 
 // --------------------------------------------------------------- réglages audio
@@ -1083,7 +1056,7 @@ function syncSettings() {
 // =============================================================================
 
 function syncPreset() {
-  const st = S.catalog.styles.find((s) => s.id === S.style);
+  const st = findPreset(S.style);
   $("preset-name").textContent = st ? st.name : "Personnalisé";
   const same = st && JSON.stringify(st.settings.fx) === JSON.stringify(S.settings.fx);
   $("preset-mod").hidden = !st || same;
@@ -1112,16 +1085,24 @@ function syncAll() {
   ui.faderIn.set(S.settings.input_gain_db);
   ui.faderOut.set(S.settings.output_gain_db);
   ui.quality.set(S.settings.oversampling);
-  if (drum.instrument !== S.instrument) drum.rebuild(S.instrument);
+  const preset = findPreset(S.style);
+  if (preset) {
+    bank = preset.genre ? "artists" : "styles";
+    const root = document.documentElement.style;
+    root.setProperty("--hot", preset.color);
+    root.setProperty("--cool", preset.color2 || `color-mix(in oklab, ${preset.color} 35%, #2436e0)`);
+  }
+  if (drum.key !== `${bank} ${S.instrument}`) drum.rebuild();
   if (S.style) drum.show(S.style);
+  syncCard();
+  syncBrowser();
   ui.instrument?.set(S.instrument);
   metro.on = S.metronome.on;
   metro.bpm = Math.round(S.metronome.bpm);
   metro.volume = S.metronome.volume;
   syncMetro();
   syncAmp();
-  syncChain();
-  syncTabs();
+  syncStages();
   syncPreset();
   syncSettings();
   syncStatus();
@@ -1132,22 +1113,32 @@ function syncAll() {
 // =============================================================================
 
 const meters = { in: 0, out: 0 };
+
+/** Alerte du thème Vista, au plus une fois par minute. */
+function warnClipping() {
+  const now = performance.now();
+  if (document.documentElement.dataset.skin !== "vista" || now < (warnClipping.next || 0)) return;
+  warnClipping.next = now + 60_000;
+  $("uac").hidden = false;
+}
+
 const toLevel = (peak) => clamp((20 * Math.log10(Math.max(peak, 1e-6)) + 60) / 60, 0, 1);
 
 function onMeters(m) {
   meters.in = Math.max(toLevel(m.in), meters.in * 0.86);
   meters.out = Math.max(toLevel(m.out), meters.out * 0.86);
-  $("mm-in").style.setProperty("--v", meters.in.toFixed(3));
-  $("mm-out").style.setProperty("--v", meters.out.toFixed(3));
   ui.faderIn?.level(meters.in);
   ui.faderOut?.level(meters.out);
-  // « Rage » : les skins peuvent réagir au volume joué (--rage de 0 à 1).
+  if (m.in >= 0.99) {
+    ui.faderIn?.clip();
+    warnClipping();
+  }
+  if (m.limited > 0.3) ui.faderOut?.clip(); // plus de 3 dB rabotés par le limiteur
+  // « Rage » : la lumière du rack réagit au volume joué (--rage de 0 à 1).
   // 0 sous -9 dBFS (jeu normal), 1 à -1 dBFS (grosses attaques).
   const outDb = meters.out * 60 - 60;
   const rage = clamp((outDb + 9) / 8, 0, 1);
-  const root = document.documentElement;
-  root.style.setProperty("--rage", rage.toFixed(3));
-  root.classList.toggle("rage", rage > 0.7);
+  document.documentElement.style.setProperty("--rage", rage.toFixed(3));
   updateTuner(m.tuner);
   if (viz.active) {
     viz.data = m.viz || null;
@@ -1183,12 +1174,12 @@ function cssColor(name, fallback) {
   return v || fallback;
 }
 
-/** Convertit une couleur CSS (#rgb, #rrggbb) en [r, g, b]. */
+/** Convertit une couleur CSS, même mélangée (color-mix), en [r, g, b]. */
 function rgbOf(color) {
   const c = document.createElement("canvas").getContext("2d");
   c.fillStyle = color;
-  const hex = c.fillStyle; // normalisé en #rrggbb par le navigateur
-  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  c.fillRect(0, 0, 1, 1);
+  return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)];
 }
 
 function showViz() {
@@ -1202,7 +1193,7 @@ function showViz() {
     b: rgbOf(cssColor("--ember", "#ff7a3d")),
     text: cssColor("--text", "#e9edf3"),
   };
-  const st = S.catalog?.styles.find((s) => s.id === S.style);
+  const st = S.catalog && findPreset(S.style);
   $("viz-style").textContent = st ? st.name : "";
   const el = $("viz");
   el.hidden = false;
@@ -1425,7 +1416,7 @@ function boot() {
     return;
   }
   // Paramètres d'URL du mode maquette (captures d'écran) :
-  // ?skin=cyber&style=thrash&demo=1
+  // ?skin=vista&style=borland&demo=1
   const params = new URLSearchParams(location.search);
   const s = document.createElement("script");
   s.src = "dev-mock.js";
@@ -1437,6 +1428,7 @@ function boot() {
     if (params.has("style")) selectStyle(params.get("style"));
     mock.run();
     if (params.has("viz")) showViz();
+    if (params.has("panel")) document.querySelector(`[data-panel=${params.get("panel")}]`).click();
     if (params.has("options")) openOptions(params.get("options"));
   };
   s.onerror = () => console.warn("dev-mock.js absent : lance `kotoba-uneri --dump-ui-mock app/ui/dev-mock.js`");

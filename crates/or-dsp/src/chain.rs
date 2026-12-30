@@ -1,7 +1,7 @@
 //! La chaîne complète de Kotoba Uneri, partagée par le plugin et l'application autonome.
 //!
 //! ```text
-//! gain d'entrée ─► [ effet 1 ] ─► [ effet 2 ] ─► … ─► [ effet N ] ─► gain de sortie
+//! gain d'entrée ─► [ effet 1 ] ─► [ effet 2 ] ─► … ─► [ effet N ] ─► gain de sortie ─► limiteur
 //! ```
 //!
 //! Les effets sont ceux de [`FxKind::ALL`], dans cet ordre. Chacun peut être activé ou
@@ -9,6 +9,7 @@
 //! les réglages des effets sont appliqués par bloc, seulement quand ils changent.
 
 use crate::fx::{Effect, FxKind, MAX_PARAMS, N_FX};
+use crate::limiter::Limiter;
 use crate::oversampling::Factor;
 use crate::{db_to_gain, Processor};
 
@@ -107,6 +108,7 @@ pub struct Chain {
     slots: Vec<Box<dyn Effect>>,
     in_gain: Smoothed,
     out_gain: Smoothed,
+    limiter: Limiter,
     prepared: bool,
 }
 
@@ -119,6 +121,7 @@ impl Default for Chain {
             prepared: false,
             in_gain: Smoothed::new(1.0),
             out_gain: Smoothed::new(1.0),
+            limiter: Limiter::default(),
         }
     }
 }
@@ -126,6 +129,16 @@ impl Default for Chain {
 impl Chain {
     pub fn settings(&self) -> &ChainSettings {
         &self.settings
+    }
+
+    /// Retard total de la chaîne (connu après `prepare()`), à déclarer à l'hôte.
+    pub fn latency_samples(&self) -> usize {
+        self.limiter.latency_samples()
+    }
+
+    /// Gain du limiteur de sortie (1 = au repos), pour le voyant de l'interface.
+    pub fn limiter_gain(&self) -> f32 {
+        self.limiter.gain()
     }
 
     /// À appeler une fois par bloc. Ne transmet aux effets que ce qui a changé ;
@@ -162,12 +175,14 @@ impl Processor for Chain {
         self.prepared = true;
         self.in_gain.prepare(sample_rate);
         self.out_gain.prepare(sample_rate);
+        self.limiter.prepare(sample_rate);
         self.in_gain.current = db_to_gain(self.settings.input_gain_db);
         self.out_gain.current = db_to_gain(self.settings.output_gain_db);
     }
 
     fn reset(&mut self) {
         self.slots.iter_mut().for_each(|s| s.reset());
+        self.limiter.reset();
     }
 
     #[inline]
@@ -178,7 +193,7 @@ impl Processor for Chain {
                 y = slot.process_sample(y);
             }
         }
-        y * self.out_gain.next()
+        self.limiter.process_sample(y * self.out_gain.next())
     }
 }
 
@@ -191,10 +206,9 @@ mod tests {
         let mut c = Chain::default();
         c.set_settings(&ChainSettings::all_off());
         c.prepare(48_000.0);
-        for n in 0..1000 {
-            let x = (n as f32 * 0.01).sin();
-            assert!((c.process_sample(x) - x).abs() < 1e-6);
-        }
+        let x: Vec<f32> = (0..1000).map(|n| 0.8 * (n as f32 * 0.01).sin()).collect();
+        let y: Vec<f32> = x.iter().map(|&s| c.process_sample(s)).collect();
+        assert!(x.iter().zip(&y[c.latency_samples()..]).all(|(a, b)| (a - b).abs() < 1e-6));
     }
 
     /// Mesure de charge CPU : `cargo test -p or-dsp --release -- --ignored --nocapture`
@@ -230,7 +244,7 @@ mod tests {
         c.set_settings(&s);
         for n in 0..48_000 {
             let y = c.process_sample(0.8 * (n as f32 * 0.007).sin());
-            assert!(y.is_finite() && y.abs() < 50.0, "y = {y}");
+            assert!(y.abs() <= crate::limiter::CEILING, "y = {y}");
         }
     }
 }

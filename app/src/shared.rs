@@ -46,6 +46,8 @@ pub struct Shared {
     /// Crête d'entrée / de sortie depuis la dernière lecture de l'UI (amplitude 0..1+).
     pub in_peak: AtomicF32,
     pub out_peak: AtomicF32,
+    /// Plus forte réduction du limiteur depuis la dernière lecture (0 = au repos, 0.5 = -6 dB).
+    pub limited: AtomicF32,
     /// Nombre de « trous » (buffer d'entrée vide au moment de jouer).
     pub underruns: AtomicU32,
 
@@ -69,6 +71,7 @@ impl Shared {
             fx: std::array::from_fn(|_| FxAtomics::default()),
             in_peak: AtomicF32::default(),
             out_peak: AtomicF32::default(),
+            limited: AtomicF32::default(),
             underruns: AtomicU32::new(0),
             metro_on: AtomicBool::new(false),
             metro_bpm: AtomicF32::default(),

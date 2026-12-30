@@ -12,29 +12,16 @@ Tous les noms, visuels, presets et IR sont originaux.
 
 **Interface** : une interface web (HTML/CSS/JS) affichée par une WebView native (wry, qui utilise WebView2 sous Windows), sur le principe « choisis ton style, l'appli s'occupe de tout ».
 
-Le thème par défaut est « Glass » (verre dépoli sur une houle bleu nuit) ; les autres se choisissent dans les Options. L'écran s'organise de haut en bas :
-- **Barre du haut** : navigation entre les styles, vu-mètres, bouton marche/arrêt du son, Options (audio et apparence).
-- **Console vitrée** :
-  - accordeur YIN ;
-  - métronome avec tap tempo ;
-  - **roue 3D en tambour** des 12 styles (Clean, Funk Slap, Motown, Rock, Punk, Metal, Djent, Reggae/Dub, Synth Bass, Fuzz Doom, Jazz, Ambient) ;
-  - chaîne du signal ;
-  - faders d'entrée et de sortie à LED.
-- **Tête d'ampli Shinkai** : façade en bronze brossé, potards acier, interrupteur à levier, sélecteur de baffle.
-- **Pedalboard** : pédales en relief (LED, potards, footswitch), filtrables par famille.
-- **Skins** (`app/ui/skins.css`) : Shinkai (par défaut), Cyberpunk, Tweed 59, Inferno, **Insanity**, **Studio** (photoréaliste, disposition propre : `app/ui/studio.css`, images rendues par `scripts/studio-render.sh`). Pour en ajouter un : un bloc `[data-skin="…"]` dans le CSS et une entrée dans `SKINS` (app.js).
-  - Points d'accroche disponibles pour les skins :
-    - filtres SVG `#f-rough` et `#f-shred` ;
-    - calque plein écran `.skin-overlay` ;
-    - chaînes `.skin-chains` ;
-    - logo généré `.amp-logo-bm` ;
-    - formes `--star-clip` et `--amp-clip` ;
-    - variable `--rage` (0 à 1 selon le volume de sortie) et classe `.rage` sur `<html>` quand on joue fort.
-  - **Insanity** (black metal) :
-    - silhouette de l'ampli déchiquetée, façade en parchemin ;
-    - logo hérissé d'épines généré en SVG, potards et footswitchs à pointes ;
-    - sang qui coule, vitre fissurée, chaînes ;
-    - vignettage rouge qui suit le volume, et tremblement au-delà d'environ -3 dBFS.
+Deux thèmes partagent la même disposition (`app/ui/rack.css`) : « Uneri », par défaut, et « Vista » (`app/ui/vista.css`). La scène fait 1360×880 points, mise à l'échelle de la fenêtre ; ses images sont rendues par `scripts/studio-render.sh`. De haut en bas :
+- **Écran** :
+  - **roue 3D en tambour** des styles ou des artistes ;
+  - à gauche, la fiche du preset, ou l'accordeur YIN et le métronome ;
+  - à droite, la liste avec recherche et familles ;
+  - faders d'entrée et de sortie sur les bords, avec voyant CLIP.
+- **Barre d'outils** : panneaux à afficher, navigation entre les presets, basse ou guitare, marche/arrêt du son, Options.
+- **Rack** : trois étages, avant l'ampli, ampli (six potards, canal, baffle) et après l'ampli.
+
+La lumière suit le preset (`--hot`, `--cool`) et le volume de sortie (`--rage`, de 0 à 1).
 
 ## 2. Périmètre du MVP (v0.1)
 

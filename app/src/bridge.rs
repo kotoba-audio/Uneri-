@@ -8,9 +8,10 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use or_dsp::artists;
 use or_dsp::chain::ChainSettings;
 use or_dsp::fx::FxKind;
-use or_dsp::styles::{Instrument, Style, STYLES};
+use or_dsp::styles::{Instrument, STYLES};
 use or_dsp::{spectrum, tuner};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -33,7 +34,6 @@ enum Msg {
     RefreshDevices,
     Metronome { on: bool, bpm: f32, volume: f32 },
     SetSkin { id: String },
-    SetInstrument { id: String },
     Visualizer { on: bool },
 }
 
@@ -143,23 +143,23 @@ pub struct Controller {
 }
 
 impl Controller {
-    /// Applique un style (en gardant les gains d'entrée/sortie et la qualité choisis).
-    fn apply_style(&mut self, style: &Style) {
-        let mut s = style.settings();
+    /// Applique un style ou un artiste (en gardant les gains d'entrée/sortie et la qualité choisis).
+    fn apply_preset(&mut self, id: String) {
+        let Some((instrument, mut s)) = artists::preset(&id) else { return };
         s.input_gain_db = self.settings.input_gain_db;
         s.output_gain_db = self.settings.output_gain_db;
         s.oversampling = self.settings.oversampling;
         self.settings = s;
-        self.style = Some(style.id.to_string());
-        self.instrument = style.instrument;
+        self.style = Some(id);
+        self.instrument = instrument;
     }
 
     pub fn new() -> Self {
         let saved = Persisted::load();
-        let style = saved.style.clone().filter(|id| STYLES.iter().any(|s| s.id == id));
+        let style = saved.style.clone().filter(|id| artists::preset(id).is_some());
         let settings = match (&saved.settings, &style) {
             (Some(v), _) => state::settings_from_json(v),
-            (None, Some(id)) => STYLES.iter().find(|s| s.id == id).map(|s| s.settings()).unwrap_or_default(),
+            (None, Some(id)) => artists::preset(id).map(|(_, s)| s).unwrap_or_default(),
             (None, None) => STYLES[0].settings(),
         };
         let shared = Arc::new(Shared::new(&settings));
@@ -185,10 +185,11 @@ impl Controller {
             skin: saved.skin.clone(),
             viz: VizState::default(),
             // L'instrument suit le style sauvegardé (à défaut, le choix enregistré).
-            instrument: STYLES
-                .iter()
-                .find(|s| Some(s.id) == saved.style.as_deref())
-                .map(|s| s.instrument)
+            instrument: saved
+                .style
+                .as_deref()
+                .and_then(artists::preset)
+                .map(|(instrument, _)| instrument)
                 .or_else(|| Instrument::from_id(&saved.instrument))
                 .unwrap_or(Instrument::Bass),
         };
@@ -276,18 +277,8 @@ impl Controller {
                 _ => eprintln!("réglage global inconnu : {key}"),
             },
             Msg::SetStyle { id } => {
-                if let Some(style) = STYLES.iter().find(|s| s.id == id) {
-                    self.apply_style(style);
-                    send_state = true;
-                }
-            }
-            Msg::SetInstrument { id } => {
-                if let Some(instrument) = Instrument::from_id(&id) {
-                    if instrument != self.instrument {
-                        self.apply_style(instrument.default_style());
-                    }
-                    send_state = true;
-                }
+                self.apply_preset(id);
+                send_state = true;
             }
             Msg::AudioConfig { input, output, channel, sample_rate, buffer } => {
                 self.input_idx = input.filter(|&i| i < self.inputs.len());
@@ -398,6 +389,7 @@ impl Controller {
             "type": "meters",
             "in": self.shared.in_peak.take(),
             "out": self.shared.out_peak.take(),
+            "limited": self.shared.limited.take(),
             "tuner": tuner,
             "beat": self.shared.metro_beat.load(Relaxed),
             "tick": self.shared.metro_tick.load(Relaxed),
