@@ -33,6 +33,21 @@ enum UserEvent {
     Tick,
 }
 
+fn open_in_browser(url: &str) {
+    let mut cmd = if cfg!(target_os = "macos") {
+        std::process::Command::new("open")
+    } else if cfg!(windows) {
+        let mut c = std::process::Command::new("rundll32");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    } else {
+        std::process::Command::new("xdg-open")
+    };
+    if let Err(e) = cmd.arg(url).spawn() {
+        eprintln!("impossible d'ouvrir {url} : {e}");
+    }
+}
+
 fn main() -> wry::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     if let [_, flag, path] = args.as_slice() {
@@ -75,6 +90,14 @@ fn main() -> wry::Result<()> {
         .with_url(assets::START_URL)
         .with_ipc_handler(move |req: Request<String>| {
             let _ = ipc_proxy.send_event(UserEvent::Ipc(req.into_body()));
+        })
+        .with_navigation_handler(|url| {
+            // Les liens (sources, crédits photo) s'ouvrent dans le navigateur, pas dans l'application.
+            let external = url.starts_with("https://");
+            if external {
+                open_in_browser(&url);
+            }
+            !external
         })
         .with_background_color((11, 13, 18, 255))
         .with_devtools(cfg!(debug_assertions))

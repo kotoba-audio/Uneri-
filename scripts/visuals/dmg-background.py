@@ -1,7 +1,7 @@
 """Finit le fond du DMG : nom, lueur du voyant, plaques assombries.
 
 Usage (macOS, Pillow) : SCENES=dmg bash scripts/studio-render.sh
-                        python3 scripts/visuals/dmg-background.py app/ui/studio/dmg.webp
+                        python3 scripts/visuals/dmg-background.py target/dmg.webp
 """
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont

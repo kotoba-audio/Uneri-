@@ -33,9 +33,10 @@ Chaque nouvel effet doit être **stable** : le test `every_effect_is_stable_at_d
 - **Un effet** :
   1. Crée un fichier dans `crates/or-dsp/src/fx/` et implémente le trait `Effect`.
   2. Ajoute une ligne à la macro `fx_kinds!` dans `fx/mod.rs`. Les identifiants des réglages ne doivent plus changer une fois publiés.
-  3. Choisis sa famille dans `app/src/state.rs` (`category`) et sa couleur dans `app/ui/app.js` (`FX_COLORS`).
+  3. Choisis sa famille dans `app/src/state.rs` (`category`).
 - **Un style** : ajoute une entrée à `STYLES` dans `crates/or-dsp/src/styles.rs`.
-- **Un skin** : ajoute un bloc `[data-skin="nom"]` dans `app/ui/skins.css` et une entrée à `SKINS` dans `app/ui/app.js` (le thème par défaut, Glass, est dans `app/ui/glass.css`). Puis régénère les captures avec `scripts/screenshots.ps1`.
+- **Un artiste** : ajoute une entrée à `ARTISTS` dans `crates/or-dsp/src/artists.rs`, avec une source consultable. Photo (facultative) : licence libre uniquement, carré de 320 px dans `app/ui/artists/`, crédit dans `credits.json` et identifiant dans `photos!` (`app/src/assets.rs`).
+- **Un thème** : crée un fichier CSS sur le modèle de `app/ui/vista.css` (`[data-skin="nom"]`, par-dessus `rack.css`), déclare-le dans `index.html` et `app/src/assets.rs`, puis ajoute une entrée à `SKINS` dans `app/ui/app.js`. Puis régénère les captures avec `scripts/screenshots.ps1`.
 
 ## Création originale
 

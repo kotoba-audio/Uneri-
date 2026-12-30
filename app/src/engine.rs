@@ -127,8 +127,8 @@ impl Engine {
         let input_channel = cfg.input_channel.min(in_range.channels() as usize - 1);
         let out_ranges: Vec<_> =
             output.device.supported_output_configs().context("lecture des formats de sortie")?.collect();
-        let out_range =
-            pick_config(&out_ranges, rate, 1).ok_or_else(|| anyhow!("« {} » ne supporte pas {rate} Hz", output.name))?;
+        let out_range = pick_config(&out_ranges, rate, 1)
+            .ok_or_else(|| anyhow!("« {} » ne supporte pas {rate} Hz", output.name))?;
 
         let in_buf = buffer_size_for(&in_range, cfg.buffer_size);
         let out_buf = buffer_size_for(&out_range, cfg.buffer_size);
@@ -346,6 +346,7 @@ where
             }
 
             let mut peak = 0.0f32;
+            let mut limited = 0.0f32;
             let mut underrun = false;
             for frame in data.chunks_mut(channels) {
                 let x = consumer.pop().unwrap_or_else(|_| {
@@ -354,15 +355,19 @@ where
                 });
                 let y = chain.process_sample(x);
                 peak = peak.max(y.abs());
+                limited = limited.max(1.0 - chain.limiter_gain());
                 // Copie pour le visualiseur (perdue si l'UI ne la lit pas : sans effet).
                 let _ = viz_producer.push(y);
-                // Écrêtage de sécurité pour protéger les oreilles et les enceintes.
-                let out = (y + metronome.next(&shared)).clamp(-1.0, 1.0).to_sample::<T>();
+                // Le limiteur de la chaîne borne `y` ; le clic du métronome n'occupe que la
+                // place restante, la somme ne peut donc pas écrêter.
+                let click = metronome.next(&shared).clamp(-1.0, 1.0);
+                let out = (y + click * (1.0 - y.abs())).to_sample::<T>();
                 for s in frame.iter_mut() {
                     *s = out;
                 }
             }
             shared.out_peak.max(peak);
+            shared.limited.max(limited);
             if warmup_callbacks > 0 {
                 warmup_callbacks -= 1;
             } else if underrun {

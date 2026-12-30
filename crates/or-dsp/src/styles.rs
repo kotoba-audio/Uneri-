@@ -29,11 +29,6 @@ impl Instrument {
             _ => None,
         }
     }
-
-    /// Premier style de cet instrument (style par défaut).
-    pub fn default_style(self) -> &'static Style {
-        STYLES.iter().find(|s| s.instrument == self).expect("au moins un style par instrument")
-    }
 }
 
 pub struct Style {
@@ -43,12 +38,23 @@ pub struct Style {
     pub description: &'static str,
     /// Couleur d'affichage (RVB).
     pub color: [u8; 3],
+    /// Volume de l'ampli (dB), calé pour que tous les styles sonnent aussi fort.
+    pub master: f32,
     pub build: fn() -> ChainSettings,
 }
 
 impl Style {
     pub fn settings(&self) -> ChainSettings {
-        (self.build)()
+        let mut s = (self.build)();
+        set_master(&mut s, self.instrument, self.master);
+        s
+    }
+}
+
+pub(crate) fn set_master(s: &mut ChainSettings, instrument: Instrument, db: f32) {
+    match instrument {
+        Instrument::Bass => s.set(Amp, "volume", db),
+        Instrument::Guitar => s.set(GuitarAmp, "master", db),
     }
 }
 
@@ -77,6 +83,7 @@ pub const STYLES: &[Style] = &[
         name: "Clean",
         description: "Son clair, rond et défini",
         color: [0x4f, 0xc3, 0xf7],
+        master: 5.0,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -20.0), ("ratio", 3.0), ("makeup", 4.0)]);
@@ -91,6 +98,7 @@ pub const STYLES: &[Style] = &[
         name: "Funk Slap",
         description: "Compressé, médiums creusés, attaque claquante",
         color: [0xff, 0xd5, 0x4f],
+        master: 5.0,
         build: || {
             let mut s = base();
             s.enable(
@@ -108,6 +116,7 @@ pub const STYLES: &[Style] = &[
         name: "Motown",
         description: "Vintage, chaud et sourd",
         color: [0xff, 0xab, 0x40],
+        master: -1.0,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -18.0), ("ratio", 3.0), ("attack", 20.0), ("makeup", 3.0)]);
@@ -122,13 +131,11 @@ pub const STYLES: &[Style] = &[
         name: "Rock",
         description: "Grain d'ampli poussé, médiums présents",
         color: [0xef, 0x53, 0x50],
+        master: -5.5,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -20.0), ("ratio", 4.0), ("makeup", 4.0)]);
-            s.enable(
-                Amp,
-                &[("drive", 6.0), ("blend", 0.6), ("bass", 2.0), ("mid", 3.0), ("treble", 2.0), ("volume", -3.0)],
-            );
+            s.enable(Amp, &[("drive", 6.0), ("blend", 0.6), ("bass", 2.0), ("mid", 3.0), ("treble", 2.0)]);
             s.enable(Cab, &[("model", 1.0), ("bright", 0.5)]);
             s
         },
@@ -139,10 +146,11 @@ pub const STYLES: &[Style] = &[
         name: "Punk",
         description: "Crunch agressif et médiums en avant",
         color: [0xec, 0x40, 0x7a],
+        master: -6.5,
         build: || {
             let mut s = base();
             s.enable(Drive, &[("mode", 0.0), ("gain", 6.5), ("tone", 0.6), ("blend", 0.7)]);
-            s.enable(Amp, &[("drive", 5.0), ("blend", 0.5), ("mid", 5.0), ("treble", 3.0), ("volume", -4.0)]);
+            s.enable(Amp, &[("drive", 5.0), ("blend", 0.5), ("mid", 5.0), ("treble", 3.0)]);
             s.enable(Cab, &[("model", 0.0), ("bright", 0.6)]);
             s
         },
@@ -153,15 +161,13 @@ pub const STYLES: &[Style] = &[
         name: "Metal",
         description: "Saturation lourde, graves serrés, gate strict",
         color: [0x90, 0xa4, 0xae],
+        master: -9.5,
         build: || {
             let mut s = base();
             s.enable(Gate, &[("threshold", -50.0), ("release", 40.0)]);
             s.enable(Compressor, &[("threshold", -24.0), ("ratio", 6.0), ("attack", 3.0), ("makeup", 5.0)]);
             s.enable(Drive, &[("mode", 1.0), ("gain", 7.5), ("tone", 0.65), ("blend", 0.55), ("level", -3.0)]);
-            s.enable(
-                Amp,
-                &[("drive", 5.0), ("blend", 0.5), ("bass", 3.0), ("mid", -4.0), ("treble", 4.0), ("volume", -5.0)],
-            );
+            s.enable(Amp, &[("drive", 5.0), ("blend", 0.5), ("bass", 3.0), ("mid", -4.0), ("treble", 4.0)]);
             s.enable(Cab, &[("model", 1.0), ("bright", 0.6)]);
             s
         },
@@ -172,6 +178,7 @@ pub const STYLES: &[Style] = &[
         name: "Thrash Metal",
         description: "Distorsion serrée et mordante, médiums creusés, gate rapide",
         color: [0xd3, 0x2f, 0x2f],
+        master: 5.0,
         build: || {
             let mut s = base();
             s.enable(Gate, &[("threshold", -48.0), ("release", 30.0)]);
@@ -183,10 +190,7 @@ pub const STYLES: &[Style] = &[
                 Thrash,
                 &[("gain", 7.5), ("tight", 180.0), ("mid", -6.0), ("presence", 4.0), ("level", -8.0), ("blend", 0.45)],
             );
-            s.enable(
-                Amp,
-                &[("drive", 2.5), ("blend", 0.3), ("bass", 3.0), ("mid", -3.0), ("treble", 3.0), ("volume", -3.0)],
-            );
+            s.enable(Amp, &[("drive", 2.5), ("blend", 0.3), ("bass", 3.0), ("mid", -3.0), ("treble", 3.0)]);
             s.enable(Cab, &[("model", 0.0), ("bright", 0.7)]);
             s
         },
@@ -197,6 +201,7 @@ pub const STYLES: &[Style] = &[
         name: "Djent",
         description: "Ultra serré, claquant, moderne",
         color: [0x7e, 0x57, 0xc2],
+        master: -2.0,
         build: || {
             let mut s = base();
             s.enable(Gate, &[("threshold", -45.0), ("release", 25.0)]);
@@ -205,10 +210,7 @@ pub const STYLES: &[Style] = &[
                 &[("threshold", -30.0), ("ratio", 10.0), ("attack", 1.0), ("release", 80.0), ("makeup", 8.0)],
             );
             s.enable(Drive, &[("mode", 1.0), ("gain", 8.0), ("tone", 0.8), ("blend", 0.4), ("level", -4.0)]);
-            s.enable(
-                Amp,
-                &[("drive", 3.0), ("blend", 0.4), ("bass", 2.0), ("mid", -6.0), ("treble", 6.0), ("volume", -4.0)],
-            );
+            s.enable(Amp, &[("drive", 3.0), ("blend", 0.4), ("bass", 2.0), ("mid", -6.0), ("treble", 6.0)]);
             s.enable(Eq, &[("b80", 2.0), ("b250", -3.0), ("b2k5", 4.0)]);
             s.enable(Cab, &[("model", 0.0), ("bright", 0.8)]);
             s
@@ -220,6 +222,7 @@ pub const STYLES: &[Style] = &[
         name: "Reggae / Dub",
         description: "Énormes graves, aigus coupés, écho",
         color: [0x66, 0xbb, 0x6a],
+        master: -0.5,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -20.0), ("ratio", 3.0), ("makeup", 3.0)]);
@@ -235,6 +238,7 @@ pub const STYLES: &[Style] = &[
         name: "Synth Bass",
         description: "Sub-octave + filtre envelope : basse synthé",
         color: [0x26, 0xc6, 0xda],
+        master: 4.0,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -26.0), ("ratio", 8.0), ("makeup", 6.0)]);
@@ -252,14 +256,12 @@ pub const STYLES: &[Style] = &[
         name: "Fuzz Doom",
         description: "Fuzz massive, sub-octave, espace",
         color: [0x8d, 0x6e, 0x63],
+        master: -10.0,
         build: || {
             let mut s = base();
             s.enable(Octaver, &[("sub", 0.6), ("dry", 1.0)]);
             s.enable(Drive, &[("mode", 2.0), ("gain", 7.0), ("tone", 0.4), ("blend", 0.6), ("level", -6.0)]);
-            s.enable(
-                Amp,
-                &[("drive", 6.0), ("blend", 0.6), ("bass", 4.0), ("mid", 2.0), ("treble", -2.0), ("volume", -5.0)],
-            );
+            s.enable(Amp, &[("drive", 6.0), ("blend", 0.6), ("bass", 4.0), ("mid", 2.0), ("treble", -2.0)]);
             s.enable(Cab, &[("model", 1.0), ("bright", 0.3)]);
             s.enable(Reverb, &[("size", 0.7), ("mix", 0.2)]);
             s
@@ -271,6 +273,7 @@ pub const STYLES: &[Style] = &[
         name: "Jazz",
         description: "Doux, boisé, une touche d'espace",
         color: [0xa1, 0x88, 0x7f],
+        master: 2.5,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -16.0), ("ratio", 2.0), ("attack", 25.0), ("makeup", 2.0)]);
@@ -286,6 +289,7 @@ pub const STYLES: &[Style] = &[
         name: "Ambient",
         description: "Chorus, long delay et grande reverb",
         color: [0xba, 0x68, 0xc8],
+        master: 6.5,
         build: || {
             let mut s = base();
             s.enable(Compressor, &[("threshold", -22.0), ("ratio", 3.0), ("makeup", 3.0)]);
@@ -303,6 +307,7 @@ pub const STYLES: &[Style] = &[
         name: "Clean",
         description: "Clair cristallin, une touche de chorus",
         color: [0x4f, 0xc3, 0xf7],
+        master: 2.0,
         build: || {
             let mut s = base_guitar();
             s.enable(Compressor, &[("threshold", -22.0), ("ratio", 3.0), ("makeup", 4.0)]);
@@ -319,6 +324,7 @@ pub const STYLES: &[Style] = &[
         name: "Blues",
         description: "Crunch chaud et dynamique, combo 1x12",
         color: [0x5c, 0x6b, 0xc0],
+        master: -5.5,
         build: || {
             let mut s = base_guitar();
             s.enable(Drive, &[("mode", 0.0), ("gain", 3.5), ("tone", 0.55), ("blend", 0.8)]);
@@ -334,10 +340,11 @@ pub const STYLES: &[Style] = &[
         name: "Funk",
         description: "Clean compressé et wah qui claque",
         color: [0xff, 0xd5, 0x4f],
+        master: 5.0,
         build: || {
             let mut s = base_guitar();
-            s.enable(Compressor, &[("threshold", -30.0), ("ratio", 6.0), ("attack", 5.0), ("makeup", 8.0)]);
-            s.enable(EnvFilter, &[("sens", 0.7), ("range", 0.55), ("q", 5.0), ("mode", 1.0)]);
+            s.enable(Compressor, &[("threshold", -30.0), ("ratio", 6.0), ("attack", 5.0), ("makeup", 14.0)]);
+            s.enable(EnvFilter, &[("sens", 0.1), ("range", 0.55), ("q", 3.0), ("mode", 1.0), ("mix", 0.7)]);
             s.enable(GuitarAmp, &[("channel", 0.0), ("gain", 2.5), ("bass", -2.0), ("treble", 4.0), ("presence", 3.0)]);
             s.enable(Cab, &[("model", 4.0), ("bright", 0.7)]);
             s
@@ -349,6 +356,7 @@ pub const STYLES: &[Style] = &[
         name: "Classic Rock",
         description: "Crunch de stack britannique, médiums en avant",
         color: [0xef, 0x53, 0x50],
+        master: -10.5,
         build: || {
             let mut s = base_guitar();
             s.enable(
@@ -366,6 +374,7 @@ pub const STYLES: &[Style] = &[
         name: "Hard Rock",
         description: "Canal lead poussé par un boost",
         color: [0xff, 0x70, 0x43],
+        master: -11.5,
         build: || {
             let mut s = base_guitar();
             s.enable(Boost, &[("gain", 8.0), ("treble", 3.0), ("bass", -3.0)]);
@@ -383,6 +392,7 @@ pub const STYLES: &[Style] = &[
         name: "Grunge",
         description: "Fuzz épaisse dans un ampli qui crunch",
         color: [0x8d, 0x6e, 0x63],
+        master: -11.0,
         build: || {
             let mut s = base_guitar();
             s.enable(Drive, &[("mode", 2.0), ("gain", 6.0), ("tone", 0.45), ("blend", 0.9), ("level", -4.0)]);
@@ -397,6 +407,7 @@ pub const STYLES: &[Style] = &[
         name: "Metal",
         description: "Lead saturé, boost serré, médiums creusés",
         color: [0x90, 0xa4, 0xae],
+        master: -10.0,
         build: || {
             let mut s = base_guitar();
             s.enable(Gate, &[("threshold", -50.0), ("release", 40.0)]);
@@ -414,6 +425,7 @@ pub const STYLES: &[Style] = &[
         name: "Thrash Metal",
         description: "Pédale Thrash, gate rapide, attaque chirurgicale",
         color: [0xd3, 0x2f, 0x2f],
+        master: -10.0,
         build: || {
             let mut s = base_guitar();
             s.enable(Gate, &[("threshold", -46.0), ("release", 25.0)]);
@@ -431,6 +443,7 @@ pub const STYLES: &[Style] = &[
         name: "Djent",
         description: "Ultra serré et compressé, aigus tranchants",
         color: [0x7e, 0x57, 0xc2],
+        master: -9.5,
         build: || {
             let mut s = base_guitar();
             s.enable(Gate, &[("threshold", -42.0), ("release", 20.0)]);
@@ -453,6 +466,7 @@ pub const STYLES: &[Style] = &[
         name: "Shoegaze",
         description: "Mur de fuzz, vibrato et reverb infinie",
         color: [0xba, 0x68, 0xc8],
+        master: -8.5,
         build: || {
             let mut s = base_guitar();
             s.enable(Drive, &[("mode", 2.0), ("gain", 7.0), ("tone", 0.4), ("blend", 1.0), ("level", -6.0)]);
@@ -470,6 +484,7 @@ pub const STYLES: &[Style] = &[
         name: "Surf",
         description: "Clean brillant, trémolo et reverb à ressort",
         color: [0x26, 0xc6, 0xda],
+        master: 6.0,
         build: || {
             let mut s = base_guitar();
             s.enable(GuitarAmp, &[("channel", 0.0), ("gain", 4.0), ("bass", -1.0), ("treble", 4.0), ("presence", 3.0)]);
@@ -485,6 +500,7 @@ pub const STYLES: &[Style] = &[
         name: "Jazz",
         description: "Rond et doux, aigus arrondis",
         color: [0xa1, 0x88, 0x7f],
+        master: 5.0,
         build: || {
             let mut s = base_guitar();
             s.enable(Compressor, &[("threshold", -18.0), ("ratio", 2.0), ("attack", 20.0), ("makeup", 2.0)]);

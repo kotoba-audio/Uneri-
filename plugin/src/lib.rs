@@ -69,10 +69,11 @@ impl Plugin for KotobaUneri {
         &mut self,
         _audio_io_layout: &AudioIOLayout,
         buffer_config: &BufferConfig,
-        _context: &mut impl InitContext<Self>,
+        context: &mut impl InitContext<Self>,
     ) -> bool {
         self.sync_params();
         self.chain.prepare(buffer_config.sample_rate);
+        context.set_latency_samples(self.chain.latency_samples() as u32);
         true
     }
 
